@@ -1,0 +1,192 @@
+// Prisma schema for PostgreSQL + pgvector (optional, for production)
+// For local dev, the app uses JSON file-based storage
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Subject {
+  id        String   @id
+  name      String
+  phase     String
+  color     String
+  createdAt DateTime @default(now())
+  topics    Topic[]
+}
+
+model Topic {
+  id           String            @id
+  subjectId    String
+  title        String
+  highYield    Boolean           @default(false)
+  pyqCount     Int               @default(0)
+  // ThreeDConfig (title, summary, modelUrl, embedUrl, proceduralModel, stages[], partNotes[])
+  threeDConfig Json?
+  subject      Subject           @relation(fields: [subjectId], references: [id])
+  videos       Video[]
+  pyqs         Pyq[]
+  notes        TopicNote[]
+  description  TopicDescription?
+  assets       MedicalAsset[]
+}
+
+model Video {
+  id             String   @id
+  topicId        String
+  subjectId      String
+  title          String
+  channel        String
+  url            String
+  type           String // "video" | "playlist"
+  thumbnailUrl   String?
+  durationApprox String?
+  tags           String[] @default([])
+  topic          Topic    @relation(fields: [topicId], references: [id])
+}
+
+model Pyq {
+  id                 String   @id
+  topicId            String
+  subjectId          String
+  year               Int
+  exam               String
+  question           String
+  options            Json // MCQOption[]
+  correctOptionId    String
+  correctExplanation String
+  distractorReasons  Json
+  difficulty         String   @default("medium")
+  tags               String[] @default([])
+  embedding          Float[] // pgvector when available
+  topic              Topic    @relation(fields: [topicId], references: [id])
+}
+
+model TopicDescription {
+  id             String   @id @default(cuid())
+  topicId        String   @unique
+  subjectName    String
+  topicTitle     String
+  summary        String
+  keyPoints      String[]
+  examTraps      String[]
+  clinicalPearls String[]
+  promptVersion  String   @default("v2")
+  generatedAt    DateTime @default(now())
+  topic          Topic    @relation(fields: [topicId], references: [id])
+}
+
+model TopicNote {
+  id        String   @id @default(cuid())
+  topicId   String
+  userId    String   @default("anonymous")
+  content   String
+  updatedAt DateTime @updatedAt
+  topic     Topic    @relation(fields: [topicId], references: [id])
+}
+
+model ImportantPoint {
+  id        String   @id @default(cuid())
+  topicId   String
+  userId    String   @default("anonymous")
+  text      String
+  timestamp String?
+  createdAt DateTime @default(now())
+}
+
+model LlmCache {
+  id        String   @id
+  cacheKey  String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+// ── Visual asset governance ──────────────────────────────────
+// Large binaries live in object storage (public/models or a bucket);
+// only metadata and review history are stored here.
+
+model AssetSource {
+  id           String         @id
+  name         String
+  organisation String?
+  sourceUrl    String?
+  licenceName  String
+  licenceUrl   String?
+  commercial   String // permitted | prohibited | conditional | unknown
+  verified     Boolean        @default(false)
+  verifiedFrom String?
+  assets       MedicalAsset[]
+}
+
+model MedicalAsset {
+  id                String               @id
+  title             String
+  subjectId         String?
+  topicId           String?
+  topic             Topic?               @relation(fields: [topicId], references: [id])
+  sourceId          String?
+  source            AssetSource?         @relation(fields: [sourceId], references: [id])
+  format            String
+  filePath          String?
+  fileBytes         Int?
+  sha256            String?
+  triangleCount     Int?
+  vertexCount       Int?
+  meshCount         Int?
+  materialCount     Int?
+  textureCount      Int?
+  segmented         Boolean              @default(false)
+  clinicalStatus    String               @default("unknown")
+  lifecycleStatus   String               @default("INVENTORIED")
+  medicallyVerified Boolean              @default(false)
+  published         Boolean              @default(false)
+  attribution       String?
+  missingStructures String[]             @default([])
+  notes             String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  structures        AnatomicalStructure[]
+  reviews           ClinicalReview[]
+
+  @@index([subjectId])
+  @@index([topicId])
+  @@index([lifecycleStatus])
+}
+
+model AnatomicalStructure {
+  id             String       @id
+  assetId        String
+  asset          MedicalAsset @relation(fields: [assetId], references: [id])
+  anatomicalId   String // e.g. heart.left_ventricle
+  name           String
+  latinName      String?
+  parentId       String?
+  meshNodeName   String?
+  presence       String       @default("segmented") // segmented | partial | absent
+  verified       Boolean      @default(false)
+  description    String?
+  clinicalNotes  String?
+
+  @@index([assetId])
+  @@index([anatomicalId])
+}
+
+model ClinicalReview {
+  id         String       @id @default(cuid())
+  assetId    String
+  asset      MedicalAsset @relation(fields: [assetId], references: [id])
+  reviewer   String
+  reviewerRole String
+  status     String // pending | approved | changes-requested | rejected
+  comments   String?
+  reviewedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([assetId])
+  @@index([status])
+}
