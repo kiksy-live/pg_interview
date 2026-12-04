@@ -1,0 +1,34 @@
+heart-zanatomy.glb — segmented human heart
+==========================================
+
+Source: Z-Anatomy — The libre 3D atlas of anatomy
+        https://github.com/LluisV/Z-Anatomy
+        Data derived from BodyParts3D (Japanese Database Center for Life Science)
+
+Authors: Gauthier Kervyn (design, 3D, anatomy)
+         Marcin Zielinski (script)
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+         https://creativecommons.org/licenses/by-sa/4.0/
+         Full licence text: heart-zanatomy-LICENSE.txt (this directory)
+
+Modifications made for this project:
+  - cardiac structures extracted from the Z-Anatomy Blender template
+  - great-vessel bezier curves converted to mesh
+  - joined by anatomical structure and recentred at true scale (metres)
+  - per-structure PBR tissue materials assigned
+  - coronary tubes thickened approximately 1.1 mm
+  - descending aorta and inferior vena cava trimmed to the cardiac field of view
+  - exported to glTF 2.0 binary
+
+The exported mesh is an adaptation of CC BY-SA 4.0 data and remains available under
+CC BY-SA 4.0. Attribution must be preserved in any redistribution. Application code,
+text content and unrelated assets are separate works and are not placed under this
+licence.
+
+Measured with scripts/assets/inspect-glb.mjs:
+  234,621 triangles, 123,767 vertices, 18 meshes, 10 materials, 0 textures
+  SHA-256 a19b94dd9e1f7d315c39b9bcb955a0e991fb347853411fc064d8e5bc10593ba0
+
+This model has not been reviewed or approved by a clinician and is not for diagnosis,
+surgical planning or device sizing.

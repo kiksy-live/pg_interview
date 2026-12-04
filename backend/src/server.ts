@@ -83,13 +83,24 @@ const readLimit = createRateLimiter({ windowMs: 60_000, max: 120, scope: "read" 
 // LLM-backed routes: every uncached call spends the owner's Gemini quota.
 const llmLimit = createRateLimiter({ windowMs: 60_000, max: 20, scope: "llm" });
 
-app.use("/api", readLimit, topicsRouter);
-app.use("/api", readLimit, videosRouter);
-app.use("/api", readLimit, pyqRouter);
-app.use("/api", llmLimit, describeRouter);
-app.use("/api", llmLimit, mcqRouter);
-app.use("/api", llmLimit, vivaRouter);
-app.use("/api", llmLimit, embedRouter);
+// Limiters are mounted per route path, never on the bare "/api" prefix: a
+// limiter mounted at "/api" runs again for every router that does not match,
+// so one request would be counted several times and trip the limit early.
+app.use("/api/topics", readLimit);
+app.use("/api/videos", readLimit);
+app.use("/api/pyq", readLimit);
+app.use("/api/describe", llmLimit);
+app.use("/api/mcq", llmLimit);
+app.use("/api/viva", llmLimit);
+app.use("/api/embed", llmLimit);
+
+app.use("/api", topicsRouter);
+app.use("/api", videosRouter);
+app.use("/api", pyqRouter);
+app.use("/api", describeRouter);
+app.use("/api", mcqRouter);
+app.use("/api", vivaRouter);
+app.use("/api", embedRouter);
 
 // ── 404 for unknown paths ──────────────────────────────────
 app.use("/api", (_req, res) => {

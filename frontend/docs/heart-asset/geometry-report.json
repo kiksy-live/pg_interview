@@ -1,0 +1,1051 @@
+{
+  "inspector": "scripts/assets/inspect-glb.mjs",
+  "file": {
+    "name": "heart-zanatomy-v2.glb",
+    "path": "C:/Users/BHANU PRAKASH REDDY/Downloads/Pg_interview_freebuff/docs/heart-asset/heart-zanatomy-v2.glb",
+    "bytes": 4927884,
+    "sha256": "a19b94dd9e1f7d315c39b9bcb955a0e991fb347853411fc064d8e5bc10593ba0"
+  },
+  "container": {
+    "glbVersion": 2,
+    "declaredLength": 4927884,
+    "binChunkBytes": 4910932,
+    "lengthMatchesFile": true
+  },
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.2.83",
+    "version": "2.0",
+    "copyright": null
+  },
+  "scene": {
+    "sceneCount": 1,
+    "defaultScene": 0,
+    "rootNodes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ]
+  },
+  "totals": {
+    "nodes": 18,
+    "meshes": 18,
+    "primitives": 18,
+    "triangles": 234621,
+    "vertices": 123767,
+    "materials": 10,
+    "textures": 0,
+    "images": 0,
+    "animations": 0,
+    "skins": 0,
+    "accessors": 63,
+    "usedAccessors": 63,
+    "unusedAccessors": 0
+  },
+  "extensions": {
+    "used": [
+      "KHR_materials_specular"
+    ],
+    "required": []
+  },
+  "bounds": {
+    "minWorld": [
+      -0.06750021874904633,
+      -0.054999999701976776,
+      -0.06534840911626816
+    ],
+    "maxWorld": [
+      0.06750021874904633,
+      0.11319470405578613,
+      0.0664483904838562
+    ],
+    "sizeWorld": [
+      0.13500043749809265,
+      0.1681947037577629,
+      0.13179679960012436
+    ],
+    "units": "as authored (glTF metres by specification unless the asset states otherwise)"
+  },
+  "materials": [
+    {
+      "index": 0,
+      "name": "tissue-atrium",
+      "baseColorFactor": [
+        0.6200000047683716,
+        0.12999999523162842,
+        0.11999999731779099,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 1,
+      "name": "tissue-ventricle",
+      "baseColorFactor": [
+        0.550000011920929,
+        0.10999999940395355,
+        0.10000000149011612,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 2,
+      "name": "tissue-valve",
+      "baseColorFactor": [
+        0.8999999761581421,
+        0.8500000238418579,
+        0.75,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 3,
+      "name": "tissue-muscle",
+      "baseColorFactor": [
+        0.5799999833106995,
+        0.11999999731779099,
+        0.10999999940395355,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 4,
+      "name": "tissue-artery",
+      "baseColorFactor": [
+        0.7400000095367432,
+        0.12999999523162842,
+        0.12999999523162842,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 5,
+      "name": "tissue-pulmonary-artery",
+      "baseColorFactor": [
+        0.25,
+        0.36000001430511475,
+        0.6200000047683716,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 6,
+      "name": "tissue-pulmonary-vein",
+      "baseColorFactor": [
+        0.699999988079071,
+        0.17000000178813934,
+        0.18000000715255737,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 7,
+      "name": "tissue-vein",
+      "baseColorFactor": [
+        0.1599999964237213,
+        0.2800000011920929,
+        0.5600000023841858,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 8,
+      "name": "tissue-coronary",
+      "baseColorFactor": [
+        0.800000011920929,
+        0.14000000059604645,
+        0.12999999523162842,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    },
+    {
+      "index": 9,
+      "name": "tissue-coronary-vein",
+      "baseColorFactor": [
+        0.20000000298023224,
+        0.3199999928474426,
+        0.6000000238418579,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.46000000834465027,
+      "hasBaseColorTexture": false,
+      "hasNormalTexture": false,
+      "doubleSided": true,
+      "alphaMode": "OPAQUE"
+    }
+  ],
+  "images": [],
+  "nodes": [
+    {
+      "index": 0,
+      "name": "right-atrium",
+      "mesh": "right-atrium",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.05914987996220589,
+          -0.03750967979431152,
+          -0.023641521111130714
+        ],
+        "max": [
+          -0.014486934058368206,
+          0.061100125312805176,
+          0.05008942633867264
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "name": "left-atrium",
+      "mesh": "left-atrium",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.04619642347097397,
+          -0.020752906799316406,
+          -0.047565609216690063
+        ],
+        "max": [
+          0.04319817200303078,
+          0.05447709560394287,
+          0.03875898942351341
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "name": "right-ventricle",
+      "mesh": "right-ventricle",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.04390622302889824,
+          -0.04472088813781738,
+          -0.0017249342054128647
+        ],
+        "max": [
+          0.03864726796746254,
+          0.047696471214294434,
+          0.06529542058706284
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "name": "left-ventricle",
+      "mesh": "left-ventricle",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.019890571013092995,
+          -0.04694008827209473,
+          -0.03147675096988678
+        ],
+        "max": [
+          0.05996841564774513,
+          0.04267239570617676,
+          0.0559225007891655
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "name": "tricuspid-valve",
+      "mesh": "tricuspid-valve",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.04132705181837082,
+          -0.03204035758972168,
+          0.00027932971715927124
+        ],
+        "max": [
+          0.008756054565310478,
+          0.017378926277160645,
+          0.03304661810398102
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "name": "mitral-valve",
+      "mesh": "mitral-valve",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.0077824667096138,
+          -0.02065885066986084,
+          -0.02882665954530239
+        ],
+        "max": [
+          0.04319823905825615,
+          0.01251077651977539,
+          0.010340144857764244
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "name": "pulmonary-valve",
+      "mesh": "pulmonary-valve",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.012711690738797188,
+          0.025914311408996582,
+          0.01476363092660904
+        ],
+        "max": [
+          0.020592238754034042,
+          0.04709756374359131,
+          0.04786475747823715
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "name": "aortic-valve",
+      "mesh": "aortic-valve",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.02124958671629429,
+          0.02237379550933838,
+          -0.0058404020965099335
+        ],
+        "max": [
+          0.005702666938304901,
+          0.04083847999572754,
+          0.022367198020219803
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "name": "papillary-muscles",
+      "mesh": "papillary-muscles",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.014379473403096199,
+          -0.042514920234680176,
+          -0.00888073444366455
+        ],
+        "max": [
+          0.055674370378255844,
+          0.021372318267822266,
+          0.06138397008180618
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "name": "aorta",
+      "mesh": "aorta",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.03199180215597153,
+          -0.054999999701976776,
+          -0.06534840911626816
+        ],
+        "max": [
+          0.009601589292287827,
+          0.11319470405578613,
+          0.028315212577581406
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "name": "pulmonary-trunk",
+      "mesh": "pulmonary-trunk",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.01699616014957428,
+          0.04050326347351074,
+          -0.0247359499335289
+        ],
+        "max": [
+          0.023019220679998398,
+          0.07641720771789551,
+          0.047275036573410034
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "name": "pulmonary-arteries",
+      "mesh": "pulmonary-arteries",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.06043821945786476,
+          -0.016762256622314453,
+          -0.055724263191223145
+        ],
+        "max": [
+          0.06750021874904633,
+          0.07518529891967773,
+          -0.00413857214152813
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "name": "pulmonary-veins",
+      "mesh": "pulmonary-veins",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.06750021874904633,
+          0.002381563186645508,
+          -0.04609018564224243
+        ],
+        "max": [
+          0.033295948058366776,
+          0.05654740333557129,
+          -0.011552814394235611
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "name": "superior-vena-cava",
+      "mesh": "superior-vena-cava",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.05115143209695816,
+          0.05633747577667236,
+          -0.010331261903047562
+        ],
+        "max": [
+          -0.026234600692987442,
+          0.09401082992553711,
+          0.0167001411318779
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "name": "inferior-vena-cava",
+      "mesh": "inferior-vena-cava",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.048861756920814514,
+          -0.05000000074505806,
+          -0.013954509980976582
+        ],
+        "max": [
+          -0.025110721588134766,
+          -0.020412325859069824,
+          0.0178130641579628
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "name": "coronary-arteries",
+      "mesh": "coronary-arteries",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.04603571444749832,
+          -0.04684825986623764,
+          -0.0282554030418396
+        ],
+        "max": [
+          0.058887332677841187,
+          0.05116184800863266,
+          0.0664483904838562
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "name": "coronary-veins",
+      "mesh": "coronary-veins",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.021390914916992188,
+          -0.04775607958436012,
+          -0.03297635540366173
+        ],
+        "max": [
+          0.0562894344329834,
+          0.03648550435900688,
+          0.0626625046133995
+        ]
+      }
+    },
+    {
+      "index": 17,
+      "name": "coronary-sinus",
+      "mesh": "coronary-sinus",
+      "children": [],
+      "translation": null,
+      "rotation": null,
+      "scale": null,
+      "hasMatrix": false,
+      "boundsWorld": {
+        "min": [
+          -0.028066175058484077,
+          -0.023940911516547203,
+          -0.03471668064594269
+        ],
+        "max": [
+          0.02684299647808075,
+          0.001025212462991476,
+          0.0030192965641617775
+        ]
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "name": "right-atrium",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 11459,
+          "triangles": 22681,
+          "material": "tissue-atrium",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 22681,
+      "vertices": 11459
+    },
+    {
+      "index": 1,
+      "name": "left-atrium",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 2607,
+          "triangles": 5105,
+          "material": "tissue-atrium",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 5105,
+      "vertices": 2607
+    },
+    {
+      "index": 2,
+      "name": "right-ventricle",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 11328,
+          "triangles": 22322,
+          "material": "tissue-ventricle",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 22322,
+      "vertices": 11328
+    },
+    {
+      "index": 3,
+      "name": "left-ventricle",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 11306,
+          "triangles": 22252,
+          "material": "tissue-ventricle",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 22252,
+      "vertices": 11306
+    },
+    {
+      "index": 4,
+      "name": "tricuspid-valve",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 9418,
+          "triangles": 18892,
+          "material": "tissue-valve",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 18892,
+      "vertices": 9418
+    },
+    {
+      "index": 5,
+      "name": "mitral-valve",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 3798,
+          "triangles": 7640,
+          "material": "tissue-valve",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 7640,
+      "vertices": 3798
+    },
+    {
+      "index": 6,
+      "name": "pulmonary-valve",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 3645,
+          "triangles": 7273,
+          "material": "tissue-valve",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 7273,
+      "vertices": 3645
+    },
+    {
+      "index": 7,
+      "name": "aortic-valve",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 1080,
+          "triangles": 2148,
+          "material": "tissue-valve",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 2148,
+      "vertices": 1080
+    },
+    {
+      "index": 8,
+      "name": "papillary-muscles",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL"
+          ],
+          "vertices": 2527,
+          "triangles": 5038,
+          "material": "tissue-muscle",
+          "hasNormals": true,
+          "hasUVs": false,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 5038,
+      "vertices": 2527
+    },
+    {
+      "index": 9,
+      "name": "aorta",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 1092,
+          "triangles": 1932,
+          "material": "tissue-artery",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 1932,
+      "vertices": 1092
+    },
+    {
+      "index": 10,
+      "name": "pulmonary-trunk",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 788,
+          "triangles": 1382,
+          "material": "tissue-pulmonary-artery",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 1382,
+      "vertices": 788
+    },
+    {
+      "index": 11,
+      "name": "pulmonary-arteries",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 1430,
+          "triangles": 2592,
+          "material": "tissue-pulmonary-artery",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 2592,
+      "vertices": 1430
+    },
+    {
+      "index": 12,
+      "name": "pulmonary-veins",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 2288,
+          "triangles": 4032,
+          "material": "tissue-pulmonary-vein",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 4032,
+      "vertices": 2288
+    },
+    {
+      "index": 13,
+      "name": "superior-vena-cava",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 169,
+          "triangles": 288,
+          "material": "tissue-vein",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 288,
+      "vertices": 169
+    },
+    {
+      "index": 14,
+      "name": "inferior-vena-cava",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 265,
+          "triangles": 452,
+          "material": "tissue-vein",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 452,
+      "vertices": 265
+    },
+    {
+      "index": 15,
+      "name": "coronary-arteries",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 34229,
+          "triangles": 62496,
+          "material": "tissue-coronary",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 62496,
+      "vertices": 34229
+    },
+    {
+      "index": 16,
+      "name": "coronary-veins",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 25545,
+          "triangles": 46656,
+          "material": "tissue-coronary-vein",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 46656,
+      "vertices": 25545
+    },
+    {
+      "index": 17,
+      "name": "coronary-sinus",
+      "primitives": [
+        {
+          "mode": 4,
+          "attributes": [
+            "POSITION",
+            "NORMAL",
+            "TEXCOORD_0"
+          ],
+          "vertices": 793,
+          "triangles": 1440,
+          "material": "tissue-coronary-vein",
+          "hasNormals": true,
+          "hasUVs": true,
+          "hasTangents": false,
+          "morphTargets": 0
+        }
+      ],
+      "triangles": 1440,
+      "vertices": 793
+    }
+  ]
+}

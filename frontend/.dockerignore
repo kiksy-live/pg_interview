@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-dev
+.cache
+.git
+.freebuff
+docs
+*.log
+*.tsbuildinfo
+.env
+.env*.local

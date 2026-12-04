@@ -1,6 +1,18 @@
 node_modules/
-dist/
+.next/
+.next-dev/
+.next-*/
 .cache/
+dist/
+.vercel/
+.turbo/
 .env
-.env.*
+.env*.local
 !.env.example
+*.tsbuildinfo
+*.log
+.freebuff/
+
+# Local snapshots and editor scratch output: never part of a deploy.
+backups/
+.cloud-attachments/

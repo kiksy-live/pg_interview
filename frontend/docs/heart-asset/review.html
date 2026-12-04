@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Human heart — segmented asset review</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0d1013; color: #e8e6e3;
+    font: 14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header { padding: 22px 26px 6px; }
+  h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.01em; }
+  .sub { color: #9aa3ad; font-size: 13px; }
+  .wrap { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 18px; padding: 16px 26px 30px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  model-viewer {
+    width: 100%; height: min(72vh, 720px); background:
+      radial-gradient(circle at 50% 38%, #1b2027 0%, #0f1216 62%, #080a0c 100%);
+    border: 1px solid #232a32; border-radius: 14px; --poster-color: transparent;
+  }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button {
+    background: #171c22; color: #cfd6de; border: 1px solid #2a323b;
+    border-radius: 8px; padding: 6px 11px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  button:hover { background: #1e242b; border-color: #3a444f; }
+  aside { background: #11161b; border: 1px solid #222a32; border-radius: 14px; padding: 16px 18px; }
+  h2 { font-size: 12px; letter-spacing: 0.09em; text-transform: uppercase; color: #8d97a2; margin: 18px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin: 3px 0; }
+  .ok { color: #86d3a2; }
+  .part { color: #e2c07a; }
+  .no { color: #d68a8a; }
+  .meta { font-size: 12.5px; color: #98a2ad; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px;
+    border: 1px solid #3a444f; color: #b9c3ce; margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Human heart — segmented anatomical asset <span class="badge">review build</span></h1>
+  <div class="sub">
+    Z-Anatomy 3 atlas (cadaveric segmentation), CC BY-SA 4.0 · 18 named structures ·
+    234,621 triangles (measured by scripts/assets/inspect-glb.mjs) · 4.9 MB GLB ·
+    <strong>staged for review — not integrated into the app</strong>
+  </div>
+</header>
+
+<div class="wrap">
+  <div>
+    <model-viewer id="mv" src="./heart-zanatomy-v2.glb" alt="Segmented human heart"
+      camera-controls auto-rotate auto-rotate-delay="600" rotation-per-second="14deg"
+      camera-orbit="35deg 72deg 1.35m" min-field-of-view="12deg" max-field-of-view="60deg"
+      interaction-prompt="none" shadow-intensity="0.85" exposure="1.05"
+      environment-image="neutral" tone-mapping="agx">
+    </model-viewer>
+    <div class="toolbar">
+      <button data-orbit="0deg 78deg 1.25m">Anterior</button>
+      <button data-orbit="90deg 78deg 1.25m">Left</button>
+      <button data-orbit="180deg 78deg 1.25m">Posterior</button>
+      <button data-orbit="270deg 78deg 1.25m">Right</button>
+      <button data-orbit="20deg 8deg 1.25m">Superior</button>
+      <button data-orbit="20deg 165deg 1.25m">Inferior</button>
+      <button id="spin">Pause rotation</button>
+    </div>
+  </div>
+
+  <aside>
+    <h2>Present as real segmented meshes</h2>
+    <ul>
+      <li class="ok">Right atrium · left atrium</li>
+      <li class="ok">Right ventricle · left ventricle</li>
+      <li class="ok">Aortic valve (3 cusps) · pulmonary valve (3 leaflets)</li>
+      <li class="ok">Papillary muscles (3 right, 1 left)</li>
+      <li class="ok">Aorta (ascending, arch, thoracic) · pulmonary trunk + bifurcation</li>
+      <li class="ok">Left/right pulmonary arteries · 4 pulmonary veins</li>
+      <li class="ok">Superior and inferior vena cava</li>
+      <li class="ok">Coronary arteries (LCA, RCA, circumflex, branch) · cardiac veins · coronary sinus</li>
+    </ul>
+
+    <h2>Incomplete in this dataset</h2>
+    <ul>
+      <li class="part">Tricuspid valve — 2 of 3 leaflets (anterior leaflet absent)</li>
+      <li class="part">Mitral valve — posterior leaflet only (anterior leaflet absent)</li>
+      <li class="no">Chordae tendineae — not modelled anywhere in the dataset</li>
+      <li class="no">Interatrial and interventricular septum — no separate objects</li>
+      <li class="no">Endocardium, epicardium, pericardium — not segmented</li>
+      <li class="no">Apex and base — landmark annotations only, no meshes</li>
+    </ul>
+
+    <h2>Known defects</h2>
+    <ul>
+      <li>Vessels terminate in open, uncapped tubes</li>
+      <li>Coronary surfaces sit slightly proud of the myocardium</li>
+      <li>Surface is smooth: no trabeculae, epicardial fat or fibre texture</li>
+      <li>Sharp step at the atrioventricular groove (segmentation artefact)</li>
+      <li>Chamber meshes are wall volumes: LV 287 mL vs RV 57 mL, so they are not blood-pool cavities</li>
+    </ul>
+
+    <h2>Licence &amp; status</h2>
+    <p class="meta">
+      CC BY-SA 4.0. Attribution required, and any derivative of the 3D data must be
+      distributed under the same licence. This constrains proprietary use of the asset.
+    </p>
+    <p class="meta" style="margin-top:8px;color:#e2c07a">
+      Blocked: share-alike needs legal review, and no clinician has reviewed the anatomy.
+      The file is served here for inspection only.
+    </p>
+    <p class="meta" style="margin-top:8px;font-size:11.5px">
+      SHA-256 a19b94dd…593ba0 · 18 nodes / 18 meshes / 10 materials / 0 textures ·
+      measured bounds 13.5 × 16.8 × 13.2 cm.
+    </p>
+  </aside>
+</div>
+
+<script>
+  const mv = document.getElementById("mv");
+  document.querySelectorAll("[data-orbit]").forEach(b => {
+    b.addEventListener("click", () => { mv.cameraOrbit = b.dataset.orbit; mv.autoRotate = false;
+      document.getElementById("spin").textContent = "Resume rotation"; });
+  });
+  const spin = document.getElementById("spin");
+  spin.addEventListener("click", () => {
+    mv.autoRotate = !mv.autoRotate;
+    spin.textContent = mv.autoRotate ? "Pause rotation" : "Resume rotation";
+  });
+</script>
+</body>
+</html>

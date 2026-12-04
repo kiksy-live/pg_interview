@@ -1,0 +1,52 @@
+# Render Blueprint - backend (API) half of the split deployment.
+#
+# Repository layout - two self-contained folders, nothing shared at the root:
+#   frontend/  Next.js UI     -> deployed to Vercel (root directory: frontend)
+#   backend/   Express API    -> deployed here (root directory: backend)
+#
+# backend/ carries its own copy of the knowledge base in backend/shared/data/kb,
+# its own package.json and lockfile, so it builds with no access to frontend/.
+#
+# This service runs only the Express API. The front end proxies /api/* here.
+# Do not set BACKEND_URL on this service; that variable belongs to Vercel.
+
+services:
+  - type: web
+    name: pg-interview-api
+    runtime: node
+    plan: free
+    region: singapore
+    # No `branch` on purpose: Render then follows the repository's default branch.
+    # Add `branch: main` (or yours) if you prefer to pin it.
+    rootDir: backend
+    # --include=dev is required: NODE_ENV=production is set below, which makes
+    # `npm ci` skip devDependencies, and esbuild/typescript (the build tools)
+    # are devDependencies. Without it the build fails with "esbuild: not found".
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22.11.0"
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: CACHE_TTL
+        value: "86400"
+      - key: LLM_MAX_OUTPUT_TOKENS
+        value: "1024"
+      - key: RAG_TOP_K
+        value: "4"
+      # Secrets: `sync: false` makes Render prompt for them in the dashboard
+      # instead of reading them from this file.
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # Only needed when a browser calls this API directly (custom domain or a
+      # Vercel preview). The production Vercel proxy is same-origin, so it needs
+      # no CORS entry. Comma-separated origins; wildcards are rejected.
+      - key: CORS_ORIGINS
+        sync: false

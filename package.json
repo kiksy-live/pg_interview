@@ -1,34 +1,31 @@
 {
-  "name": "pg-interview-backend",
+  "name": "pg-interview",
   "version": "0.1.0",
   "private": true,
-  "engines": {
-    "node": ">=20"
+  "description": "NEET-PG / INI-CET visual study workspace - frontend/ (Next.js, deployed to Vercel) and backend/ (Express API, deployed to Render), each self-contained",
+  "comments": {
+    "layout": "Two deployable folders only: frontend/ and backend/. Each holds its own knowledge base, package.json and lockfile, so either folder can be deployed on its own.",
+    "rootScripts": "Convenience wrappers. Nothing here is needed to build or deploy either folder."
   },
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "esbuild src/server.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/server.js",
-    "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit",
-    "db:push": "node --env-file-if-exists=.env.local --env-file-if-exists=.env prisma/db-push.mjs",
-    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local --env-file-if-exists=.env prisma/seed.mjs",
-    "db:seed:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON prisma/seed.mjs --dry-run",
-    "db:studio": "node --env-file-if-exists=.env.local --env-file-if-exists=.env prisma/db-studio.mjs"
-  },
-  "prisma": {
-    "seed": "node prisma/seed.mjs"
-  },
-  "dependencies": {
-    "@google/generative-ai": "^0.21.0",
-    "express": "^4.21.2"
-  },
-  "devDependencies": {
-    "@prisma/client": "^5.22.0",
-    "@types/express": "^4.17.21",
-    "@types/node": "^22",
-    "esbuild": "^0.24.2",
-    "prisma": "^5.22.0",
-    "tsx": "^4.19.2",
-    "typescript": "^5"
+    "install:all": "npm --prefix frontend ci && npm --prefix backend ci",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "lint": "npm --prefix frontend run lint",
+    "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
+    "check:kb": "node frontend/scripts/check-kb-sync.mjs",
+    "audit:coverage": "node scripts/audit/topic-coverage.mjs",
+    "audit:platform": "node scripts/audit/platform-audit.mjs",
+    "audit:tracker": "node scripts/audit/implementation-tracker.mjs",
+    "audit:anatomy": "node scripts/audit/anatomy-models.mjs",
+    "audit:syllabus": "node scripts/audit/syllabus-report.mjs --markdown",
+    "start:frontend": "npm --prefix frontend start",
+    "start:backend": "npm --prefix backend start",
+    "test": "npm run check:kb && npm --prefix backend test && node frontend/scripts/smoke.mjs",
+    "assets:inspect": "node frontend/scripts/assets/inspect-glb.mjs",
+    "assets:docs": "node frontend/scripts/assets/curriculum-report.mjs"
   }
 }
