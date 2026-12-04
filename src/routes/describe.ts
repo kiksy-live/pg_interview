@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { generateTopicDescription } from "../llm/describe";
+import { LIMITS, readString } from "../middleware/validate";
 
 export const describeRouter = Router();
 
 describeRouter.get("/describe", async (req, res) => {
   try {
-    const topicId = typeof req.query.topicId === "string" ? req.query.topicId : null;
+    const topicId = readString(req.query.topicId, LIMITS.topicId);
     if (!topicId) {
       res.status(400).json({ error: "Missing topicId query parameter" });
       return;

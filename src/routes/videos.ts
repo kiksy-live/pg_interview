@@ -7,14 +7,15 @@ import {
   extractYouTubeId,
 } from "../../shared/data/kb/videos";
 import { retrieve } from "../rag/retrieve";
+import { LIMITS, readString } from "../middleware/validate";
 
 export const videosRouter = Router();
 
 videosRouter.get("/videos", async (req, res) => {
   try {
-    const topicId = typeof req.query.topicId === "string" ? req.query.topicId : null;
-    const subjectId = typeof req.query.subjectId === "string" ? req.query.subjectId : null;
-    const query = typeof req.query.q === "string" ? req.query.q : null;
+    const topicId = readString(req.query.topicId, LIMITS.topicId);
+    const subjectId = readString(req.query.subjectId, LIMITS.subjectId);
+    const query = readString(req.query.q, LIMITS.query);
 
     if (topicId) {
       res.json({

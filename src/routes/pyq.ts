@@ -1,16 +1,16 @@
 import { Router } from "express";
 import { PYQ_BANK } from "../../shared/data/kb/pyqs";
+import { LIMITS, readString } from "../middleware/validate";
 
 export const pyqRouter = Router();
 
 pyqRouter.get("/pyq", (req, res) => {
   try {
-    const read = (key: string) => (typeof req.query[key] === "string" ? (req.query[key] as string) : null);
-    const subjectId = read("subjectId");
-    const topicId = read("topicId");
-    const exam = read("exam");
-    const year = read("year");
-    const q = read("q")?.trim().toLowerCase();
+    const subjectId = readString(req.query.subjectId, LIMITS.subjectId);
+    const topicId = readString(req.query.topicId, LIMITS.topicId);
+    const exam = readString(req.query.exam, 40);
+    const year = readString(req.query.year, 8);
+    const q = readString(req.query.q, LIMITS.query)?.toLowerCase() ?? null;
 
     let items = PYQ_BANK;
     if (subjectId && subjectId !== "all") {

@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { explainWrongAnswer } from "../llm/mcqExplain";
+import { LIMITS, readString } from "../middleware/validate";
 
 export const mcqRouter = Router();
 
 mcqRouter.get("/mcq/explain", async (req, res) => {
   try {
-    const questionId = typeof req.query.questionId === "string" ? req.query.questionId : null;
-    const selectedOptionId =
-      typeof req.query.selectedOptionId === "string" ? req.query.selectedOptionId : null;
+    const questionId = readString(req.query.questionId, LIMITS.topicId);
+    const selectedOptionId = readString(req.query.selectedOptionId, LIMITS.optionId);
 
     if (!questionId || !selectedOptionId) {
       res.status(400).json({ error: "Missing questionId or selectedOptionId" });

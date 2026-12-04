@@ -3,6 +3,7 @@
 // Retrieves top-K chunks matching a query, respecting token budget
 // ============================================================
 
+import { createHash } from "crypto";
 import fs from "fs";
 import path from "path";
 import { embedText, cosineSimilarity, keywordFallbackVector } from "./embed";
@@ -33,26 +34,56 @@ export interface KBChunk {
 
 /** In-memory vector store */
 let store: KBChunk[] = [];
+let storeFingerprint = "";
 let storeLoaded = false;
+
+interface StoredVectorStore {
+  version: number;
+  fingerprint: string;
+  chunks: KBChunk[];
+}
+
+const STORE_VERSION = 2;
+
+/** Hash of the chunk texts, so an edited topic rebuilds instead of serving stale RAG text. */
+function fingerprintChunks(chunks: KBChunk[]): string {
+  return createHash("sha1")
+    .update(chunks.map((chunk) => `${chunk.id}\u0000${chunk.text}`).join("\u0001"))
+    .digest("hex");
+}
 
 function loadStore() {
   if (storeLoaded) return;
+  // Building the chunks is cheap (text only); it is the source of truth for the
+  // fingerprint and is reused if the persisted store is stale.
+  const fresh = buildChunksFromKB();
+  const fingerprint = fingerprintChunks(fresh);
+
   for (const candidatePath of [getVectorStorePath(), getBundledVectorStorePath()]) {
-    if (fs.existsSync(candidatePath)) {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(candidatePath, "utf-8"));
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          store = parsed;
-          storeLoaded = true;
-          return;
-        }
-      } catch {
-        // ignore corrupt cache and rebuild
+    if (!fs.existsSync(candidatePath)) continue;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(candidatePath, "utf-8")) as unknown;
+      // Legacy stores were a bare array with no fingerprint: rebuild them.
+      if (Array.isArray(parsed)) continue;
+      const file = parsed as Partial<StoredVectorStore>;
+      if (
+        file.fingerprint !== fingerprint ||
+        !Array.isArray(file.chunks) ||
+        file.chunks.length === 0
+      ) {
+        continue;
       }
+      store = file.chunks;
+      storeFingerprint = fingerprint;
+      storeLoaded = true;
+      return;
+    } catch {
+      // ignore corrupt cache and rebuild
     }
   }
-  // Build from KB data sources
-  store = buildChunksFromKB();
+
+  store = fresh;
+  storeFingerprint = fingerprint;
   storeLoaded = true;
   // Persist (without embeddings for now — embeddings are lazy)
   saveStore();
@@ -63,7 +94,12 @@ function saveStore() {
     const storePath = getVectorStorePath();
     const dir = path.dirname(storePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(storePath, JSON.stringify(store));
+    const file: StoredVectorStore = {
+      version: STORE_VERSION,
+      fingerprint: storeFingerprint,
+      chunks: store,
+    };
+    fs.writeFileSync(storePath, JSON.stringify(file));
   } catch {
     // non-fatal on read-only filesystems
   }
@@ -90,7 +126,11 @@ function buildChunksFromKB(): KBChunk[] {
       });
 
       if (topic.threeDConfig) {
-        const partNames = topic.threeDConfig.partNotes.map((p) => p.name).join(", ");
+        // Real-mesh topics carry anatomyKeys but no partNotes, so default to
+        // an empty list instead of throwing on the first RAG build.
+        const partNames = (topic.threeDConfig.partNotes ?? [])
+          .map((p) => p.name)
+          .join(", ");
         chunks.push({
           id: `3d_${topic.id}`,
           subjectId: subject.id,

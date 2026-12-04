@@ -101,24 +101,28 @@ function buildTopicVivaDeck(subject: Subject, topic: Topic): VivaQuestionItem[] 
   // Card 1: Core definition / 3D summary / high-yield overview
   if (topic.threeDConfig) {
     const cfg = topic.threeDConfig;
-    const partFacts = cfg.partNotes.map(
+    // 3D configs are partially populated (a real-mesh topic has no partNotes and
+    // a diagram-only topic may have no stages), so every list is defaulted.
+    const partNotes = cfg.partNotes ?? [];
+    const stages = cfg.stages ?? [];
+    const partFacts = partNotes.map(
       (p) => `${p.name}: ${p.highYieldTip ?? p.note}`
     );
-    const stageNames = cfg.stages.map((s) => s.label).join(", ");
+    const stageNames = stages.map((s) => s.label).join(", ");
     deck.push({
       question: `Let's begin the viva on ${topic.title} (${subject.name}). Outline the core anatomical/physiological organization${stageNames ? ` — specifically its phases/components (${stageNames})` : ""}.`,
       expectedSummary: cfg.summary,
       keyFacts: partFacts.slice(0, 4),
       keywords: extractKeywords(
-        `${cfg.summary} ${cfg.partNotes.map((p) => `${p.name} ${p.note} ${p.highYieldTip ?? ""}`).join(" ")}`
+        `${cfg.summary} ${partNotes.map((p) => `${p.name} ${p.note} ${p.highYieldTip ?? ""}`).join(" ")}`
       ),
     });
 
     // Additional stage-specific or structure-specific question
-    if (cfg.stages.length > 0) {
-      const stageFacts = cfg.stages.map((s) => `${s.label}: ${s.description}`);
+    if (stages.length > 0) {
+      const stageFacts = stages.map((s) => `${s.label}: ${s.description}`);
       deck.push({
-        question: `Focusing on the mechanisms of ${topic.title}, explain ${cfg.stages[0].label}${cfg.stages[1] ? ` and contrast it with ${cfg.stages[1].label}` : ""}.`,
+        question: `Focusing on the mechanisms of ${topic.title}, explain ${stages[0].label}${stages[1] ? ` and contrast it with ${stages[1].label}` : ""}.`,
         expectedSummary: stageFacts.slice(0, 2).join(" | "),
         keyFacts: stageFacts.slice(0, 3),
         keywords: extractKeywords(stageFacts.join(" ")),
@@ -170,13 +174,13 @@ function buildTopicVivaDeck(subject: Subject, topic: Topic): VivaQuestionItem[] 
   deck.push({
     question: `Final viva check on ${topic.title}: What is the classic NEET PG / INI-CET exam trap or first-line clinical management point students commonly confuse here?`,
     expectedSummary:
-      topic.threeDConfig?.partNotes[0]?.highYieldTip ??
+      (topic.threeDConfig?.partNotes ?? [])[0]?.highYieldTip ??
       subjectPyqs[0]?.correctExplanation ??
       `Always correlate the diagnostic hallmark of ${topic.title} with first-line management and rule out look-alike differentials.`,
     keyFacts: [
-      ...(topic.threeDConfig?.partNotes
+      ...(topic.threeDConfig?.partNotes ?? [])
         .map((p) => p.highYieldTip)
-        .filter((t): t is string => Boolean(t)) ?? []),
+        .filter((t): t is string => Boolean(t)),
       ...subjectPyqs.slice(0, 2).map((q) => q.correctExplanation.slice(0, 150)),
     ].slice(0, 3),
     keywords: extractKeywords(
@@ -193,7 +197,7 @@ function buildGroundContextString(subject: Subject, topic: Topic): string {
     parts.push(`3D SUMMARY: ${topic.threeDConfig.summary}`);
     parts.push(
       "STRUCTURES: " +
-        topic.threeDConfig.partNotes
+        (topic.threeDConfig.partNotes ?? [])
           .map((p) => `${p.name}: ${p.note}${p.highYieldTip ? ` [Tip: ${p.highYieldTip}]` : ""}`)
           .join(" | ")
     );

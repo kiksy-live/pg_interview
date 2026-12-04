@@ -2,6 +2,7 @@
 // LLM — Topic Description Generator (cached, RAG-grounded)
 // ============================================================
 
+import { createHash } from "crypto";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { getCached, setCached, buildTopicDescKey } from "../rag/cache";
 import { retrieve, buildContext } from "../rag/retrieve";
@@ -95,7 +96,7 @@ function buildFallbackDescription(topicId: string): TopicDescription | null {
       }${pyqs.length > 0 ? ` and practice ${pyqs.length} seeded PYQ${pyqs.length > 1 ? "s" : ""}` : ""}.`,
     keyPoints: keyPoints.slice(0, 6),
     examTraps:
-      hit.topic.threeDConfig?.partNotes
+      (hit.topic.threeDConfig?.partNotes ?? [])
         .map((p) => p.highYieldTip)
         .filter((t): t is string => Boolean(t))
         .slice(0, 3) ?? [],
@@ -111,7 +112,12 @@ export async function generateTopicDescription(
   const hit = getTopicById(topicId);
   if (!hit) return null;
 
-  const cacheKey = buildTopicDescKey(topicId, PROMPT_VERSION);
+  // Key the cache on the topic's current KB record, so editing its summary or
+  // 3D config invalidates any description cached before the edit.
+  const topicFingerprint = createHash("sha1")
+    .update(JSON.stringify(hit.topic))
+    .digest("hex");
+  const cacheKey = buildTopicDescKey(topicId, PROMPT_VERSION, topicFingerprint);
   const cached = getCached<TopicDescription>(cacheKey);
   if (cached) return { ...cached, fromCache: true };
 

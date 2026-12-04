@@ -4,13 +4,14 @@ import {
   getSubjectById,
   getTopicById,
 } from "../../shared/data/kb/subjects";
+import { LIMITS, readString } from "../middleware/validate";
 
 export const topicsRouter = Router();
 
 topicsRouter.get("/topics", (req, res) => {
   try {
-    const subjectId = typeof req.query.subjectId === "string" ? req.query.subjectId : null;
-    const topicId = typeof req.query.topicId === "string" ? req.query.topicId : null;
+    const subjectId = readString(req.query.subjectId, LIMITS.subjectId);
+    const topicId = readString(req.query.topicId, LIMITS.topicId);
 
     if (topicId) {
       const match = getTopicById(topicId);

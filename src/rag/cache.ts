@@ -69,8 +69,18 @@ export function setCached<T>(key: string, value: T): void {
   }
 }
 
-export function buildTopicDescKey(topicId: string, promptVersion = "v1") {
-  return `topic_desc__${topicId}__${promptVersion}`;
+/**
+ * `fingerprint` is a hash of the topic's knowledge-base record. Including it
+ * means an edited topic (new 3D summary, new notes, new title) cannot be
+ * served from a description cached before the edit, even inside the TTL.
+ */
+export function buildTopicDescKey(
+  topicId: string,
+  promptVersion = "v1",
+  fingerprint = ""
+) {
+  const suffix = fingerprint ? `__${fingerprint.slice(0, 12)}` : "";
+  return `topic_desc__${topicId}__${promptVersion}${suffix}`;
 }
 
 export function buildMCQExplainKey(questionId: string, selectedOptionId: string) {

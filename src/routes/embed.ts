@@ -1,25 +1,22 @@
 import { Router } from "express";
 import { retrieve } from "../rag/retrieve";
+import { LIMITS, readInt, readString } from "../middleware/validate";
 
 export const embedRouter = Router();
 
 embedRouter.post("/embed", async (req, res) => {
   try {
-    const body = (req.body ?? {}) as {
-      query?: string;
-      subjectId?: string;
-      topicId?: string;
-      topK?: number;
-    };
-    const query =
-      typeof body.query === "string" && body.query.trim()
-        ? body.query.trim()
-        : "NEET PG MBBS high yield";
+    const raw = (req.body ?? {}) as Record<string, unknown>;
+    const bodyQuery = readString(raw.query, LIMITS.query);
+    const subjectId = readString(raw.subjectId, LIMITS.subjectId) ?? undefined;
+    const topicId = readString(raw.topicId, LIMITS.topicId) ?? undefined;
+    // Clamp topK: an unbounded value would let a caller force a huge scan.
+    const topK = readInt(raw.topK, 1, 20) ?? 5;
 
-    const chunks = await retrieve(query, {
-      subjectId: body.subjectId,
-      topicId: body.topicId,
-      topK: typeof body.topK === "number" ? body.topK : 5,
+    const chunks = await retrieve(bodyQuery ?? "NEET PG MBBS high yield", {
+      subjectId,
+      topicId,
+      topK,
     });
 
     res.json({
