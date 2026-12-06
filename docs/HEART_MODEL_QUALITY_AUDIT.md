@@ -2,6 +2,10 @@
 
 Date: 2026-12-02. Batch 1–3 of the "realistic 3D" programme.
 
+> Status, 5 December 2026: this audit shipped. `heartLab` and the whole parametric module
+> were deleted, and `anatomy-heart` renders `HeartDatasetViewer`. Code excerpts below
+> show the state that was audited and no longer exist.
+
 ## Finding: why the heart looked like a cartoon
 
 The heart topic never rendered the anatomical mesh. `anatomy-heart` carried

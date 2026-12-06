@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import DenisColumnsVisual from "@/components/study/DenisColumnsVisual";
+import DenisSpineVisual from "@/components/anatomy/DenisScene";
 
 interface InteractiveVisualsProps {
   modelType?:
@@ -18,6 +18,8 @@ interface InteractiveVisualsProps {
   selectedPartId: string | null;
   onSelectPart: (partId: string) => void;
   onSelectStage: (stageId: string) => void;
+  /** Bumped by the viewer's Reset View button (3D diagrams only). */
+  resetSignal?: number;
 }
 
 // ── 1. Cardiac Cycle — Wiggers Diagram + Valve Synchronizer ─────────
@@ -578,10 +580,10 @@ function TetralogyFallotVisual({
 }
 
 // ── 5. Denis 3-Column Spine & Burst Fracture ───────────────────────
-// Clinical illustration in its own component (lateral + axial views); the
-// primitive cylinder/sphere model it replaced was not acceptable teaching
-// anatomy. The interactive bony anatomy lives in SpineLab.
-const SpineVisual = DenisColumnsVisual;
+// Real mesh scene: vertebrae, discs and ligaments come from
+// /models/spine/denis-l1-l3.glb with the surfaces in lib/three/denis-materials.
+// The 2D column diagram survives only as the asset-missing fallback inside it.
+const SpineVisual = DenisSpineVisual;
 
 // ── 6. Extraocular Muscles — Clinical H-Test & Nerve Palsy ─────────
 function EyeOrbitVisual({
@@ -657,7 +659,7 @@ export default function InteractiveVisuals(props: InteractiveVisualsProps) {
     case "tetralogy-fallot":
       return <TetralogyFallotVisual {...props} />;
     case "thoracolumbar-spine":
-      return <SpineVisual {...props} />;
+      return <SpineVisual {...props} resetSignal={props.resetSignal ?? 0} />;
     case "eye-orbit":
       return <EyeOrbitVisual {...props} />;
     default:

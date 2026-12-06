@@ -39,8 +39,6 @@ production mode, troubleshooting: [`frontend/docs/RUNNING-SERVICES-SEPARATELY.md
 - **3-zone study workspace** — syllabus rail, lecture player with topic descriptions, and a
   dual-mode right panel (whiteboard + notes).
 - **19-subject taxonomy** — pre-clinical, para-clinical and clinical phases.
-- **Cardiac anatomy laboratory** — 25 selectable structures, guided tour, blood-flow
-  animation, cross-sections, pathology comparison and an identification quiz.
 - **Segmented cadaveric heart dataset** — 18 real structures from Z-Anatomy with selection,
   isolation and labels, at `/library/heart-dataset` (CC BY-SA 4.0, attributed).
 - **Visual library dashboard** — `/library` reports coverage across 494 inventoried topics,
@@ -173,7 +171,6 @@ work today, so treat the Render URL as semi-private.
 
 | Asset | Licence | Status |
 | --- | --- | --- |
-| Parametric heart lab (`lib/anatomy/*`) | Project-owned educational illustration | Live, not clinically validated |
 | Whole-body anatomy `public/models/anatomy-male.glb` | CC BY 4.0 (BodyParts3D via `open-anatomy-3d`) | Live |
 | Segmented heart `public/models/heart-zanatomy.glb` | **CC BY-SA 4.0** (Z-Anatomy / BodyParts3D) | Live with attribution; mesh remains CC BY-SA, licence text and NOTICE shipped alongside |
 | Visible Heart Lab scans | CC BY-NC 4.0 | Excluded — non-commercial |

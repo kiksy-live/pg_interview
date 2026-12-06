@@ -202,9 +202,8 @@ export default function ThreeDViewer({
     );
   }
 
-  // Genuine anatomical mesh takes precedence over the schematic laboratory:
-  // /models/heart-zanatomy.glb is a real segmented Z-Anatomy heart, whereas
-  // HeartLab is built from primitives and reads as a cartoon.
+  // /models/heart-zanatomy.glb is a real segmented Z-Anatomy heart, so the heart
+  // topic renders it rather than a schematic.
   if (viz.rendererId === "heart-dataset") {
     return (
       <HeartDatasetViewer
@@ -222,6 +221,9 @@ export default function ThreeDViewer({
   }
 
   const isAnatomy = viewMode === "anatomy" && canAnatomy;
+  // The thoracolumbar diagram is rendered from a GLB, so Reset View applies.
+  const is3dSpineDiagram =
+    viewMode === "diagram" && config.proceduralModel === "thoracolumbar-spine";
   const activeStage = config.stages.find((s) => s.id === activeStageId);
   // Notes apply in every mode: in Real Anatomy a note is keyed by the anatomy
   // catalog key, in the diagram/schematic modes by the model's part id.
@@ -372,6 +374,7 @@ export default function ThreeDViewer({
                 selectedPartId={selectedPartId}
                 onSelectPart={setSelectedPartId}
                 onSelectStage={setActiveStageId}
+                resetSignal={resetSignal}
               />
             )
           ) : viewMode === "schematic" && viz.rendererId === "embed" ? (
@@ -423,7 +426,9 @@ export default function ThreeDViewer({
             </button>
           )}
 
-          {viewMode !== "diagram" && (
+          {/* The Denis spine diagram is a real mesh scene, so it needs the same
+              camera reset as the atlas view. */}
+          {(viewMode !== "diagram" || is3dSpineDiagram) && (
             <button
               onClick={() => setResetSignal((n) => n + 1)}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-border bg-card text-foreground hover:bg-muted transition-colors"

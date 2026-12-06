@@ -5,9 +5,8 @@
 //
 // Renders the staged Z-Anatomy export (18 genuinely separated
 // structures) with per-structure selection, visibility, isolation,
-// labels and camera presets. It is deliberately separate from the
-// parametric heart lab: that lab keeps the 25-structure teaching
-// content, tour and quiz, which this dataset cannot fully supply.
+// labels and camera presets. These 18 structures are the app's only
+// heart model.
 //
 // Licence: CC BY-SA 4.0. Attribution is shown in the UI and the
 // licence text ships beside the model in public/models.

@@ -14,11 +14,18 @@ import {
   EyeOff,
   CheckCircle2,
   XCircle,
+  TrendingUp,
 } from "lucide-react";
+import Link from "next/link";
 import TopBar from "@/components/layout/TopBar";
 import { SUBJECTS, getTopicById, getSubjectById } from "@pg/shared/data/kb/subjects";
 import { getVideosForTopic } from "@pg/shared/data/kb/videos";
 import { PYQ_BANK, type ExamType } from "@pg/shared/data/kb/pyqs";
+import {
+  categoryMeta,
+  examYearLabel,
+  isVerifiedPyq,
+} from "@pg/shared/data/kb/pyqProvenance";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +53,10 @@ export default function PYQPage() {
   useEffect(() => {
     router.prefetch("/study");
   }, [router]);
+
+  // What may be called a previous-year question is decided by the data, not by
+  // this page, so the counts below cannot drift from the badges.
+  const verifiedCount = useMemo(() => PYQ_BANK.filter(isVerifiedPyq).length, []);
 
   const years = useMemo(
     () => Array.from(new Set(PYQ_BANK.map((q) => q.year))).sort((a, b) => b - a),
@@ -113,12 +124,20 @@ export default function PYQPage() {
                   of {PYQ_BANK.length} PYQs across all 19 MBBS subjects — search, test yourself, or inspect distractor explanations.
                 </p>
                 <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-1.5 leading-snug">
-                  Practice recall bank: the year and exam labels are
-                  curator-supplied and have not been verified against official
-                  papers. They are not confirmed previous-year questions.
+                  {verifiedCount === 0
+                    ? "No question in this bank has a recorded source yet, so none is labelled a confirmed previous-year question. Each card says what it actually is."
+                    : `${verifiedCount} of ${PYQ_BANK.length} questions are verified against a recorded source. The rest are marked with what they actually are.`}
                 </p>
               </div>
 
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link
+                href="/pyq/trends"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
+              >
+                <TrendingUp className="w-3.5 h-3.5" />
+                Trends &amp; High-Yield
+              </Link>
               <button
                 onClick={() => {
                   setShowAllAnswers((v) => !v);
@@ -138,6 +157,7 @@ export default function PYQPage() {
                   </>
                 )}
               </button>
+              </div>
             </div>
 
             {/* Search + Dropdown Filters */}
@@ -234,6 +254,8 @@ export default function PYQPage() {
                 const meta = getTopicById(q.topicId);
                 const subj = getSubjectById(q.subjectId);
                 const isPinned = pinnedIds.has(q.id);
+                const badge = categoryMeta(q.provenance);
+                const verified = isVerifiedPyq(q);
 
                 return (
                   <div
@@ -247,8 +269,29 @@ export default function PYQPage() {
                             <span className="font-mono text-[11px] font-semibold text-muted-foreground">
                               #{idx + 1}
                             </span>
-                            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
-                              {q.exam} &apos;{String(q.year).slice(-2)}
+                            <span
+                              className={cn(
+                                "font-mono text-[11px] px-2 py-0.5 rounded border",
+                                verified
+                                  ? "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]"
+                                  : "bg-muted/60 text-muted-foreground border-border"
+                              )}
+                              title={
+                                verified
+                                  ? "Exam and year verified against a recorded source"
+                                  : "Exam and year supplied by a curator; not verified"
+                              }
+                            >
+                              {examYearLabel(q)}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[10.5px] font-semibold px-2 py-0.5 rounded border",
+                                badge.className
+                              )}
+                              title={badge.description}
+                            >
+                              {badge.short}
                             </span>
                             <span className="text-xs font-medium text-muted-foreground">
                               {subj?.name ?? q.subjectId}
@@ -353,7 +396,7 @@ export default function PYQPage() {
                               onClick={() => {
                                 addImportantPoint({
                                   topicId: q.topicId,
-                                  text: `[${q.exam} '${String(q.year).slice(-2)}] ${q.correctExplanation.slice(0, 150)}`,
+                                  text: `[${examYearLabel(q)}] ${q.correctExplanation.slice(0, 150)}`,
                                 });
                                 setPinnedIds((prev) => new Set(prev).add(q.id));
                               }}

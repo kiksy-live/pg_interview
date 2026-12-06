@@ -139,22 +139,6 @@ const PRIMITIVE_ALLOWLIST = new Map([
     "frontend/components/study/AnatomyModel.tsx",
     "Small sphere leader dot for a name label, not anatomy.",
   ],
-  [
-    "frontend/components/anatomy/HeartLab.tsx",
-    "Unreferenced legacy component; no route or viewer imports it.",
-  ],
-  [
-    "frontend/components/anatomy/HeartCanvas.tsx",
-    "Unreferenced legacy component; no route or viewer imports it.",
-  ],
-  [
-    "frontend/components/anatomy/heartModel.ts",
-    "Unreferenced legacy model builder; no route or viewer imports it.",
-  ],
-  [
-    "frontend/components/anatomy/heartGeometry.ts",
-    "Geometry helpers for the unreferenced legacy heart lab.",
-  ],
 ]);
 
 const PRIMITIVE = /\b(capsuleGeometry|cylinderGeometry|boxGeometry|coneGeometry|torusGeometry|ringGeometry)\b/;

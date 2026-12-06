@@ -1,0 +1,5 @@
+{
+  "_note": "Declares which spine assets are actually supplied. The scene reads this file and requests a GLB only when its filename is listed here, so an unsupplied asset never produces a failed network request. Add the filename after dropping the prepared file in this folder. See docs/ASSETS.md.",
+  "models": [],
+  "hdri": null
+}

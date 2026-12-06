@@ -5,6 +5,33 @@
 
 export type ExamType = "NEET PG" | "INI-CET";
 
+/**
+ * How a question got into the bank. These map 1:1 onto the categories the
+ * student-facing UI is allowed to name, so a question can never be displayed as
+ * an official paper question unless its category says so.
+ */
+export type PyqCategory =
+  | "official" // released by the conducting body, checked against the paper
+  | "verified-source" // reliable, traceable non-official source
+  | "recalled" // student-recalled after the exam
+  | "reconstructed" // known concept, original wording uncertain
+  | "pyq-inspired" // practice question modelled on a real one
+  | "ai-practice" // generated practice question
+  | "unverified"; // no recorded source: may not be labelled a PYQ
+
+export interface PyqProvenance {
+  category: PyqCategory;
+  /** Where the question came from. Null means nobody recorded it. */
+  source: { label: string; url?: string } | null;
+  /** Was the wording AND the exam/year checked against that source? */
+  verified: boolean;
+  /**
+   * How much of the entry is trustworthy. "low" also covers entries whose
+   * exam/year were supplied by a curator without evidence.
+   */
+  confidence: "high" | "medium" | "low";
+}
+
 export interface MCQOption {
   id: "A" | "B" | "C" | "D";
   text: string;
@@ -21,6 +48,7 @@ export interface PYQ {
   correctOptionId: "A" | "B" | "C" | "D";
   correctExplanation: string;
   distractorReasons: Partial<Record<"A" | "B" | "C" | "D", string>>;
+  provenance: PyqProvenance;
   tags?: string[];
   difficulty?: "easy" | "medium" | "hard";
 }
@@ -51,6 +79,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["skull foramina", "jugular foramen", "cranial nerves"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-anat-002",
@@ -76,6 +110,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["shoulder abduction", "supraspinatus", "brachial plexus"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 2. PHYSIOLOGY ──────────────────────────────────────────
@@ -103,6 +143,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["cardiac cycle", "S1", "isovolumetric contraction"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-phys-002",
@@ -128,6 +174,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["high altitude", "respiratory alkalosis", "chemoreceptors"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-phys-003",
@@ -153,6 +205,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["JVP", "cardiac cycle", "c wave"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 3. BIOCHEMISTRY ────────────────────────────────────────
@@ -180,6 +238,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["glycolysis", "PFK-1", "rate limiting"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-biochem-002",
@@ -205,6 +269,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["scurvy", "vitamin C", "collagen"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 4. PATHOLOGY ───────────────────────────────────────────
@@ -232,6 +302,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["apoptosis", "necrosis", "cell death"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-path-002",
@@ -257,6 +333,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["necrosis", "liquefactive", "brain"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-path-003",
@@ -282,6 +364,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["apoptosis", "intrinsic pathway", "cytochrome c"],
     difficulty: "hard",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-path-004",
@@ -307,6 +395,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["MEN 2B", "RET", "neoplasia"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 5. PHARMACOLOGY ────────────────────────────────────────
@@ -334,6 +428,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["zero order kinetics", "pharmacokinetics"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-pharma-002",
@@ -359,6 +459,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["ACE inhibitors", "diabetic nephropathy"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 6. MICROBIOLOGY ────────────────────────────────────────
@@ -386,6 +492,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["Vibrio cholerae", "TCBS", "rice-water"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 7. FORENSIC MEDICINE (FMT) ─────────────────────────────
@@ -413,6 +525,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["hanging", "strangulation", "ligature mark", "FMT"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 8. COMMUNITY MEDICINE (PSM) ────────────────────────────
@@ -440,6 +558,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["odds ratio", "case control", "epidemiology"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 9. GENERAL MEDICINE ────────────────────────────────────
@@ -467,6 +591,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["AKI", "FEna", "prerenal"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-med-002",
@@ -492,6 +622,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["hyponatremia", "3% saline", "emergency"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 10. GENERAL SURGERY ────────────────────────────────────
@@ -519,6 +655,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["lethal triad", "trauma", "surgery"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
   {
     id: "pyq-surg-002",
@@ -544,6 +686,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["thyroid", "follicular neoplasm", "FNAC"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 11. OBSTETRICS & GYNAECOLOGY ───────────────────────────
@@ -571,6 +719,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["preeclampsia", "aspirin", "OBG"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 12. PEDIATRICS ─────────────────────────────────────────
@@ -598,6 +752,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["TOF", "Tet spell", "pediatrics"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 13. ORTHOPAEDICS ───────────────────────────────────────
@@ -625,6 +785,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["Denis 3-column", "burst fracture", "spine"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 14. OPHTHALMOLOGY ──────────────────────────────────────
@@ -652,6 +818,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["extraocular muscles", "CN IV", "superior oblique"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 15. ENT ────────────────────────────────────────────────
@@ -679,6 +851,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["Rinne test", "conductive hearing loss", "ENT"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 16. DERMATOLOGY ────────────────────────────────────────
@@ -706,6 +884,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["psoriasis", "Auspitz sign", "dermatology"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 17. PSYCHIATRY ─────────────────────────────────────────
@@ -733,6 +917,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["lithium toxicity", "thiazides", "psychiatry"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 18. ANAESTHESIA ────────────────────────────────────────
@@ -760,6 +950,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["warfarin reversal", "PCC", "anaesthesia"],
     difficulty: "medium",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 
   // ── 19. RADIOLOGY ──────────────────────────────────────────
@@ -787,6 +983,12 @@ export const PYQ_BANK: PYQ[] = [
     },
     tags: ["NCCT head", "stroke", "radiology"],
     difficulty: "easy",
+    provenance: {
+      category: "unverified",
+      source: null,
+      verified: false,
+      confidence: "low",
+    },
   },
 ];
 

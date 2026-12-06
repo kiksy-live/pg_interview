@@ -3,6 +3,12 @@
 Date: 30 November 2026
 Scope: the existing 3D learning experience, followed by the heart-module rebuild.
 
+> Status, 5 December 2026: the parametric heart module this audit describes
+> (`components/anatomy/HeartLab.tsx`, `HeartCanvas.tsx`, `HeartInfoPanel.tsx`,
+> `heartModel.ts`, `heartGeometry.ts` and `lib/anatomy/*`) has been deleted as dead
+> code — the segmented Z-Anatomy dataset viewer replaced it. The measurements and
+> notes below are kept as the historical record.
+
 ---
 
 ## 1. What existed

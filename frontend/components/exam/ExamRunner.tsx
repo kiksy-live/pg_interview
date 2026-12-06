@@ -16,12 +16,23 @@ import {
 } from "lucide-react";
 import { PYQ_BANK, type PYQ } from "@pg/shared/data/kb/pyqs";
 import { SUBJECTS, getSubjectById } from "@pg/shared/data/kb/subjects";
+import { categoryMeta } from "@pg/shared/data/kb/pyqProvenance";
+import {
+  INI_CET_JAN_2027,
+  NEET_PG_2026,
+  eligibleQuestions,
+  modeAvailability,
+  practiceMarking,
+  provenanceCounts,
+  scoreQuestions,
+  type ExamPattern,
+  type MarkingScheme,
+  type ModeAvailability,
+  type ProvenanceCounts,
+} from "@pg/shared/data/kb/examPatterns";
 import { QuestionCard } from "@/components/mcq/QuestionCard";
 import { cn } from "@/lib/utils";
 
-// Marking is configurable because NEET-PG/INI-CET rules change between
-// sessions; the default (0.25) is a UI default, not a claim about the current
-// official pattern. The provenance note on the setup screen is not optional.
 interface AttemptRecord {
   id: string;
   at: number;
@@ -36,8 +47,25 @@ interface AttemptRecord {
   subjects?: { id: string; correct: number; total: number }[];
 }
 
+type RunnerMode =
+  | "neet-full"
+  | "ini-full"
+  | "pyq-practice"
+  | "mixed-practice"
+  | "subject"
+  | "topic";
+
+const MODES: { id: RunnerMode; title: string; hint: string }[] = [
+  { id: "neet-full", title: "Full-length NEET-PG mock", hint: "180 questions · 210 min · 720 marks" },
+  { id: "ini-full", title: "Full-length INI-CET mock", hint: "200 questions · 180 min · 200 marks" },
+  { id: "pyq-practice", title: "Verified PYQ practice", hint: "Verified official / sourced PYQs only" },
+  { id: "mixed-practice", title: "Mixed practice mock", hint: "Verified PYQs + practice questions" },
+  { id: "subject", title: "Subject-wise practice", hint: "One MBBS subject, labelled practice" },
+  { id: "topic", title: "Topic-wise practice", hint: "One topic, labelled practice" },
+];
+
 const ATTEMPTS_KEY = "exam_attempts_v1";
-const COUNT_CHOICES = [10, 20, 30];
+const COUNT_CHOICES = [5, 10, 20, 30];
 const NEGATIVE_CHOICES = [0, 0.25, 0.33, 1];
 
 const shuffle = <T,>(items: T[]): T[] => {
@@ -55,11 +83,20 @@ const formatClock = (seconds: number) => {
   return `${m}:${s.toString().padStart(2, "0")}`;
 };
 
+const formatMarking = (marks: MarkingScheme) =>
+  `${marks.correct > 0 ? "+" : ""}${marks.correct} correct · ${
+    marks.incorrect === 0
+      ? "0"
+      : marks.incorrect.toFixed(2).replace(/\.?0+$/, "")
+  } wrong · ${marks.unanswered} unanswered`;
+
 export default function ExamRunner() {
   const [phase, setPhase] = useState<"setup" | "exam" | "result">("setup");
-  const [subjectId, setSubjectId] = useState("all");
-  const [count, setCount] = useState(20);
-  const [minutes, setMinutes] = useState(20);
+  const [mode, setMode] = useState<RunnerMode>("neet-full");
+  const [subjectId, setSubjectId] = useState(SUBJECTS[0]?.id ?? "all");
+  const [topicId, setTopicId] = useState(SUBJECTS[0]?.topics[0]?.id ?? "");
+  const [count, setCount] = useState(10);
+  const [minutes, setMinutes] = useState(10);
   const [negative, setNegative] = useState(0.25);
 
   const [questions, setQuestions] = useState<PYQ[]>([]);
@@ -67,34 +104,74 @@ export default function ExamRunner() {
   const [marked, setMarked] = useState<Set<string>>(new Set());
   const [current, setCurrent] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(0);
-  // Wall-clock deadline, so a throttled/frozen tab cannot stretch or collapse
-  // the test, and elapsed time is measured from the real start.
   const [deadline, setDeadline] = useState(0);
   const [startedAt, setStartedAt] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [attempts, setAttempts] = useState<AttemptRecord[]>([]);
   const [lastAttempt, setLastAttempt] = useState<AttemptRecord | null>(null);
+  const [examMeta, setExamMeta] = useState<{
+    label: string;
+    marks: MarkingScheme;
+    maxMarks: number;
+    durationSeconds: number;
+  } | null>(null);
 
-  const pool = useMemo(
-    () => (subjectId === "all" ? PYQ_BANK : PYQ_BANK.filter((q) => q.subjectId === subjectId)),
-    [subjectId]
+  const activePattern: ExamPattern | null =
+    mode === "neet-full" ? NEET_PG_2026 : mode === "ini-full" ? INI_CET_JAN_2027 : null;
+
+  const pyqPool = useMemo(() => eligibleQuestions("pyq-only", PYQ_BANK), []);
+  const mixedPool = useMemo(() => eligibleQuestions("mixed", PYQ_BANK), []);
+  const subjectPool = useMemo(
+    () => mixedPool.filter((q) => q.subjectId === subjectId),
+    [mixedPool, subjectId]
+  );
+  const subjectTopics = getSubjectById(subjectId)?.topics ?? [];
+  const topicPool = useMemo(
+    () => mixedPool.filter((q) => q.topicId === topicId),
+    [mixedPool, topicId]
+  );
+
+  const practicePool =
+    mode === "pyq-practice"
+      ? pyqPool
+      : mode === "subject"
+        ? subjectPool
+        : mode === "topic"
+          ? topicPool
+          : mixedPool;
+
+  const fullAvailability: ModeAvailability | null = activePattern
+    ? modeAvailability("mixed", activePattern)
+    : null;
+  const pyqAvailability = useMemo(
+    () => modeAvailability("pyq-only", NEET_PG_2026),
+    []
   );
 
   const countChoices = useMemo(() => {
-    const sizes = COUNT_CHOICES.filter((n) => n < pool.length);
-    if (pool.length > 0) sizes.push(pool.length);
+    const sizes = COUNT_CHOICES.filter((n) => n < practicePool.length);
+    if (practicePool.length > 0) sizes.push(practicePool.length);
     return Array.from(new Set(sizes)).sort((a, b) => a - b);
-  }, [pool.length]);
+  }, [practicePool.length]);
 
   useEffect(() => {
+    if (phase !== "setup") return;
     if (!countChoices.includes(count)) {
-      setCount(countChoices[countChoices.length - 1] ?? 0);
+      setCount(countChoices[0] ?? 0);
     }
-  }, [countChoices, count]);
+  }, [countChoices, count, phase]);
 
   useEffect(() => {
-    setMinutes(Math.max(1, count));
-  }, [count]);
+    if (phase === "setup" && !activePattern) setMinutes(Math.max(1, count));
+  }, [count, activePattern, phase]);
+
+  useEffect(() => {
+    const subject = getSubjectById(subjectId);
+    if (!subject) return;
+    if (!subject.topics.some((topic) => topic.id === topicId)) {
+      setTopicId(subject.topics[0]?.id ?? "");
+    }
+  }, [subjectId, topicId]);
 
   useEffect(() => {
     try {
@@ -119,21 +196,19 @@ export default function ExamRunner() {
     return () => window.clearInterval(id);
   }, [phase, deadline]);
 
-  const correctCount = useMemo(
-    () => questions.filter((q) => answers[q.id] === q.correctOptionId).length,
-    [questions, answers]
+  const summary = useMemo(() => {
+    if (!examMeta) return null;
+    return scoreQuestions(examMeta.marks, examMeta.maxMarks, questions, answers);
+  }, [examMeta, questions, answers]);
+
+  const answeredCount = summary?.attempted ?? 0;
+  const paperCounts: ProvenanceCounts = useMemo(
+    () => provenanceCounts(questions),
+    [questions]
   );
-  const wrongCount = useMemo(
-    () =>
-      questions.filter((q) => answers[q.id] && answers[q.id] !== q.correctOptionId).length,
-    [questions, answers]
-  );
-  const answeredCount = Object.keys(answers).length;
-  const maxScore = questions.length;
-  const score = Math.round((correctCount - negative * wrongCount) * 100) / 100;
 
   const finish = useCallback(() => {
-    if (questions.length === 0) return;
+    if (questions.length === 0 || !examMeta || !summary) return;
     const bySubject = new Map<string, { correct: number; total: number }>();
     for (const q of questions) {
       const row = bySubject.get(q.subjectId) ?? { correct: 0, total: 0 };
@@ -144,15 +219,20 @@ export default function ExamRunner() {
     const attempt: AttemptRecord = {
       id: `attempt-${Date.now()}`,
       at: Date.now(),
-      label: subjectId === "all" ? "Mixed subjects" : getSubjectById(subjectId)?.name ?? subjectId,
+      label: examMeta.label,
       count: questions.length,
-      score,
-      max: maxScore,
-      correct: correctCount,
-      wrong: wrongCount,
-      unanswered: questions.length - answeredCount,
+      score: summary.score,
+      max: summary.maxMarks,
+      correct: summary.correct,
+      wrong: summary.incorrect,
+      unanswered: summary.unanswered,
+      // Elapsed time can never exceed the paper's own duration: the timer submits
+      // on its own, so a late tick or a slow submit must not record overtime.
       seconds: startedAt
-        ? Math.min(minutes * 60, Math.max(0, Math.round((Date.now() - startedAt) / 1000)))
+        ? Math.min(
+            examMeta.durationSeconds,
+            Math.max(0, Math.round((Date.now() - startedAt) / 1000))
+          )
         : 0,
       subjects: [...bySubject.entries()].map(([id, row]) => ({ id, ...row })),
     };
@@ -168,45 +248,96 @@ export default function ExamRunner() {
     });
     setPhase("result");
     setConfirming(false);
-  }, [
-    answeredCount,
-    answers,
-    correctCount,
-    maxScore,
-    questions,
-    minutes,
-    startedAt,
-    score,
-    subjectId,
-    wrongCount,
-  ]);
+  }, [answers, examMeta, questions, startedAt, summary]);
 
   useEffect(() => {
     if (phase === "exam" && deadline > 0 && secondsLeft === 0) finish();
   }, [phase, deadline, secondsLeft, finish]);
 
-  const start = () => {
-    const picked = shuffle(pool).slice(0, count);
+  const start = (overrideMode?: RunnerMode) => {
+    const effectiveMode = overrideMode ?? mode;
+    if (overrideMode) setMode(overrideMode);
+
+    let picked: PYQ[] = [];
+    let meta: {
+      label: string;
+      marks: MarkingScheme;
+      maxMarks: number;
+      durationSeconds: number;
+    } | null = null;
+
+    if (effectiveMode === "neet-full" || effectiveMode === "ini-full") {
+      const pattern = effectiveMode === "neet-full" ? NEET_PG_2026 : INI_CET_JAN_2027;
+      const availability = modeAvailability("mixed", pattern);
+      // The configuration is authoritative: never start a short paper.
+      if (!availability.canStart) return;
+      picked = shuffle(eligibleQuestions("mixed", PYQ_BANK)).slice(
+        0,
+        pattern.totalQuestions
+      );
+      meta = {
+        label: `${pattern.name} · full-length mix`,
+        marks: pattern.marks,
+        maxMarks: pattern.maxMarks,
+        durationSeconds: pattern.durationMinutes * 60,
+      };
+    } else {
+      const pool =
+        effectiveMode === "pyq-practice"
+          ? pyqPool
+          : effectiveMode === "subject"
+            ? subjectPool
+            : effectiveMode === "topic"
+              ? topicPool
+              : mixedPool;
+      const target = Math.min(count, pool.length);
+      if (target === 0) return;
+      picked = shuffle(pool).slice(0, target);
+      const label =
+        effectiveMode === "pyq-practice"
+          ? "Verified PYQ practice"
+          : effectiveMode === "subject"
+            ? `${getSubjectById(subjectId)?.name ?? subjectId} · practice`
+            : effectiveMode === "topic"
+              ? `${getSubjectById(subjectId)?.name ?? ""} · ${
+                  subjectTopics.find((topic) => topic.id === topicId)?.title ?? topicId
+                }`
+              : "Mixed practice";
+      const verified = provenanceCounts(picked).verifiedPyq;
+      const provenance =
+        verified === 0
+          ? "unverified practice"
+          : verified === picked.length
+            ? "verified PYQ"
+            : "mix of verified PYQ and practice";
+      meta = {
+        label: `${label} · ${provenance}`,
+        marks: practiceMarking(negative),
+        maxMarks: target,
+        durationSeconds: minutes * 60,
+      };
+    }
+
+    if (!meta) return;
     setQuestions(picked);
+    setExamMeta(meta);
     setAnswers({});
     setMarked(new Set());
     setCurrent(0);
     const startMs = Date.now();
     setStartedAt(startMs);
-    setDeadline(startMs + minutes * 60_000);
-    setSecondsLeft(minutes * 60);
+    setDeadline(startMs + meta.durationSeconds * 1000);
+    setSecondsLeft(meta.durationSeconds);
     setConfirming(false);
     setLastAttempt(null);
     setPhase("exam");
   };
 
   const goTo = useCallback(
-    (index: number) =>
-      setCurrent(Math.min(questions.length - 1, Math.max(0, index))),
+    (index: number) => setCurrent(Math.min(questions.length - 1, Math.max(0, index))),
     [questions.length]
   );
 
-  // Keyboard: 1–4 select an option, arrows navigate. Ignored while confirming.
   useEffect(() => {
     if (phase !== "exam" || confirming) return;
     const onKey = (event: KeyboardEvent) => {
@@ -260,117 +391,214 @@ export default function ExamRunner() {
     return (
       <div className="max-w-4xl mx-auto space-y-5 pb-10">
         <header className="space-y-1">
-          <h1 className="text-xl font-bold text-foreground">Timed mock test</h1>
+          <h1 className="text-xl font-bold text-foreground">Mock tests</h1>
           <p className="text-sm text-muted-foreground">
-            Exam-style practice over the question bank, with negative marking, a
-            question palette and a full result review.
+            Full-length papers follow a versioned pattern and only start when enough
+            eligible questions exist. Practice modes run over the current bank.
           </p>
         </header>
 
         <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-4 flex gap-3">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
           <p className="text-xs leading-relaxed text-amber-900 dark:text-amber-200">
-            <strong>Provenance:</strong> this is a practice-recall bank. The
-            year/exam tags are curator-supplied and have not been verified
-            against official papers, so they are not presented as confirmed
-            previous-year questions. Marking scheme and duration are yours to
-            configure; confirm the current official pattern before relying on a
-            score.
+            <strong>Provenance:</strong> the bank&apos;s {PYQ_BANK.length} questions have
+            no recorded source, so none is a verified previous-year question. Every
+            practice paper is labelled accordingly, and a verified-PYQ paper cannot
+            start until such questions exist.
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="space-y-1.5 block">
-              <span className="text-xs font-semibold text-foreground">Subject</span>
-              <select
-                value={subjectId}
-                onChange={(event) => setSubjectId(event.target.value)}
-                className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
-              >
-                <option value="all">All subjects ({PYQ_BANK.length} questions)</option>
-                {SUBJECTS.map((subject) => {
-                  const n = PYQ_BANK.filter((q) => q.subjectId === subject.id).length;
-                  return (
-                    <option key={subject.id} value={subject.id} disabled={n === 0}>
-                      {subject.name} ({n})
-                    </option>
-                  );
-                })}
-              </select>
-            </label>
-
-            <label className="space-y-1.5 block">
-              <span className="text-xs font-semibold text-foreground">Questions</span>
-              <select
-                value={count}
-                onChange={(event) => setCount(Number(event.target.value))}
-                className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
-              >
-                {countChoices.map((n) => (
-                  <option key={n} value={n}>
-                    {n} question{n === 1 ? "" : "s"}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-1.5 block">
-              <span className="text-xs font-semibold text-foreground">
-                Duration (minutes)
-              </span>
-              <input
-                type="number"
-                min={1}
-                max={180}
-                value={minutes}
-                onChange={(event) =>
-                  setMinutes(Math.min(180, Math.max(1, Number(event.target.value) || 1)))
-                }
-                className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm font-mono"
-              />
-            </label>
-
-            <label className="space-y-1.5 block">
-              <span className="text-xs font-semibold text-foreground">
-                Negative marking per wrong answer
-              </span>
-              <select
-                value={negative}
-                onChange={(event) => setNegative(Number(event.target.value))}
-                className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
-              >
-                {NEGATIVE_CHOICES.map((n) => (
-                  <option key={n} value={n}>
-                    {n === 0 ? "None (0)" : `−${n.toFixed(2)} marks`}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p className="text-xs text-muted-foreground">
-              {pool.length === 0
-                ? "No questions are seeded for this subject yet."
-                : `${pool.length} question${pool.length === 1 ? "" : "s"} available · ${count} will be drawn at random`}
-            </p>
+        <div className="rounded-xl border border-border bg-card p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {MODES.map((item) => (
             <button
-              onClick={start}
-              disabled={pool.length === 0 || count === 0}
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-40 disabled:cursor-not-allowed"
+              key={item.id}
+              onClick={() => setMode(item.id)}
+              className={cn(
+                "rounded-lg border px-3 py-2.5 text-left transition-colors",
+                mode === item.id
+                  ? "border-[#1D4ED8] bg-[#EFF6FF] dark:bg-blue-950/40"
+                  : "border-border bg-background hover:bg-muted/50"
+              )}
             >
-              <Play className="w-4 h-4" /> Start test
+              <span className="block text-xs font-semibold text-foreground">
+                {item.title}
+              </span>
+              <span className="block text-[11px] text-muted-foreground mt-0.5">
+                {item.hint}
+              </span>
             </button>
-          </div>
+          ))}
         </div>
+
+        {activePattern && fullAvailability && (
+          <FullExamCard
+            pattern={activePattern}
+            availability={fullAvailability}
+            pyqAvailable={pyqAvailability.available}
+            onPractice={() => setMode("mixed-practice")}
+            onStart={() => start()}
+          />
+        )}
+
+        {mode !== "neet-full" && mode !== "ini-full" && (
+          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+            {mode === "pyq-practice" && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-foreground">
+                  Verified PYQ practice
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {pyqPool.length} verified previous-year question
+                  {pyqPool.length === 1 ? "" : "s"} available. Only questions verified
+                  against a recorded official or reliable source count here.
+                </p>
+                {pyqPool.length === 0 && (
+                  <button
+                    onClick={() => setMode("mixed-practice")}
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border border-border hover:bg-muted"
+                  >
+                    Practice with {mixedPool.length} unverified questions instead
+                  </button>
+                )}
+              </div>
+            )}
+
+            {(mode === "subject" || mode === "topic") && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="space-y-1.5 block">
+                  <span className="text-xs font-semibold text-foreground">Subject</span>
+                  <select
+                    value={subjectId}
+                    onChange={(event) => setSubjectId(event.target.value)}
+                    className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                  >
+                    {SUBJECTS.map((subject) => {
+                      const n = mixedPool.filter((q) => q.subjectId === subject.id).length;
+                      return (
+                        <option key={subject.id} value={subject.id} disabled={n === 0}>
+                          {subject.name} ({n})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+
+                {mode === "topic" && (
+                  <label className="space-y-1.5 block">
+                    <span className="text-xs font-semibold text-foreground">Topic</span>
+                    <select
+                      value={topicId}
+                      onChange={(event) => setTopicId(event.target.value)}
+                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                    >
+                      {subjectTopics.map((topic) => {
+                        const n = mixedPool.filter((q) => q.topicId === topic.id).length;
+                        return (
+                          <option key={topic.id} value={topic.id}>
+                            {topic.title} ({n})
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </label>
+                )}
+              </div>
+            )}
+
+            {mode === "mixed-practice" && (
+              <div className="rounded-lg bg-muted/40 border border-border p-3 text-[11px] text-muted-foreground space-y-1">
+                <p className="font-semibold uppercase tracking-wider text-foreground/80">
+                  Paper composition
+                </p>
+                <p>
+                  Verified PYQs: {provenanceCounts(mixedPool).verifiedPyq} · Practice
+                  questions: {provenanceCounts(mixedPool).practice} · Eligible total:{" "}
+                  {mixedPool.length}
+                </p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label className="space-y-1.5 block">
+                <span className="text-xs font-semibold text-foreground">Questions</span>
+                <select
+                  value={count}
+                  onChange={(event) => setCount(Number(event.target.value))}
+                  className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                >
+                  {countChoices.length === 0 && <option value={0}>0 available</option>}
+                  {countChoices.map((n) => (
+                    <option key={n} value={n}>
+                      {n} question{n === 1 ? "" : "s"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="space-y-1.5 block">
+                <span className="text-xs font-semibold text-foreground">
+                  Duration (minutes)
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={180}
+                  value={minutes}
+                  onChange={(event) =>
+                    setMinutes(Math.min(180, Math.max(1, Number(event.target.value) || 1)))
+                  }
+                  className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm font-mono"
+                />
+              </label>
+
+              <label className="space-y-1.5 block">
+                <span className="text-xs font-semibold text-foreground">
+                  Negative marking
+                </span>
+                <select
+                  value={negative}
+                  onChange={(event) => setNegative(Number(event.target.value))}
+                  className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm"
+                >
+                  {NEGATIVE_CHOICES.map((n) => (
+                    <option key={n} value={n}>
+                      {n === 0 ? "None (0)" : `−${n.toFixed(2)} per wrong`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p className="text-xs text-muted-foreground">
+                {practicePool.length === 0
+                  ? "No eligible questions for this selection."
+                  : `${practicePool.length} eligible question${
+                      practicePool.length === 1 ? "" : "s"
+                    } · ${count} drawn at random · ${formatMarking(
+                      practiceMarking(negative)
+                    )}`}
+              </p>
+              <button
+                onClick={() => start()}
+                disabled={practicePool.length === 0 || count === 0}
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-lg text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF] disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Play className="w-4 h-4" /> Start practice test
+              </button>
+            </div>
+          </div>
+        )}
 
         {attempts.length > 0 && (
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="text-sm font-bold text-foreground mb-3">Recent attempts</h2>
             <ul className="divide-y divide-border text-sm">
               {attempts.map((attempt) => (
-                <li key={attempt.id} className="py-2 flex items-center justify-between gap-3">
+                <li
+                  key={attempt.id}
+                  className="py-2 flex items-center justify-between gap-3"
+                >
                   <div className="min-w-0">
                     <p className="font-medium text-foreground truncate">{attempt.label}</p>
                     <p className="text-xs text-muted-foreground">
@@ -391,9 +619,7 @@ export default function ExamRunner() {
   }
 
   // ── Result ────────────────────────────────────────────────
-  if (phase === "result" && lastAttempt) {
-    const attempted = lastAttempt.correct + lastAttempt.wrong;
-    const accuracy = attempted ? Math.round((lastAttempt.correct / attempted) * 100) : 0;
+  if (phase === "result" && lastAttempt && summary) {
     return (
       <div className="max-w-4xl mx-auto space-y-5 pb-10">
         <header className="flex flex-wrap items-start justify-between gap-3">
@@ -418,11 +644,18 @@ export default function ExamRunner() {
               {lastAttempt.score}
               <span className="text-sm text-muted-foreground"> / {lastAttempt.max}</span>
             </p>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {summary.percentage}% of maximum
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs text-muted-foreground">Accuracy</p>
-            <p className="text-2xl font-bold text-foreground font-mono">{accuracy}%</p>
-            <p className="text-[11px] text-muted-foreground">of attempted questions</p>
+            <p className="text-2xl font-bold text-foreground font-mono">
+              {summary.accuracy}%
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              of {summary.attempted} attempted
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <p className="text-xs text-muted-foreground">Correct</p>
@@ -437,6 +670,13 @@ export default function ExamRunner() {
               <span className="text-muted-foreground"> / {lastAttempt.unanswered}</span>
             </p>
           </div>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-4 text-[11px] text-muted-foreground">
+          Paper provenance: {paperCounts.verifiedPyq} verified PYQ ·{" "}
+          {paperCounts.practice} practice question
+          {paperCounts.practice === 1 ? "" : "s"}. Every question is labelled in the
+          review below.
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -465,7 +705,10 @@ export default function ExamRunner() {
             ) : (
               <ul className="space-y-2 text-sm">
                 {difficultyBreakdown.map((row) => (
-                  <li key={row.level} className="flex items-center justify-between gap-3">
+                  <li
+                    key={row.level}
+                    className="flex items-center justify-between gap-3"
+                  >
                     <span className="capitalize text-foreground">{row.level}</span>
                     <span className="font-mono text-xs text-muted-foreground">
                       {row.correct}/{row.total} correct
@@ -475,9 +718,8 @@ export default function ExamRunner() {
               </ul>
             )}
             <p className="text-[11px] text-muted-foreground mt-4 leading-relaxed">
-              Weak areas are the rows with the lowest correct ratio. Revision
-              scheduling is not implemented yet, so these are not added to a
-              queue automatically.
+              Weak areas are the rows with the lowest correct ratio. Revision scheduling
+              is not implemented yet, so these are not added to a queue automatically.
             </p>
           </div>
         </div>
@@ -487,8 +729,12 @@ export default function ExamRunner() {
           {questions.map((question, index) => {
             const chosen = answers[question.id] ?? null;
             const isCorrect = chosen === question.correctOptionId;
+            const badge = categoryMeta(question.provenance);
             return (
-              <div key={question.id} className="rounded-xl border border-border bg-card p-4 space-y-2">
+              <div
+                key={question.id}
+                className="rounded-xl border border-border bg-card p-4 space-y-2"
+              >
                 <div className="flex items-start gap-2">
                   {isCorrect ? (
                     <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
@@ -499,24 +745,35 @@ export default function ExamRunner() {
                   )}
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">
-                      Q{index + 1} · {getSubjectById(question.subjectId)?.name ?? question.subjectId}
+                      Q{index + 1} ·{" "}
+                      {getSubjectById(question.subjectId)?.name ?? question.subjectId}
                       {chosen ? "" : " · not answered"}
                     </p>
-                    <p className="text-sm font-medium text-foreground">{question.question}</p>
+                    <p className="text-sm font-medium text-foreground">
+                      {question.question}
+                    </p>
                   </div>
                 </div>
                 <div className="pl-6 space-y-1 text-xs">
+                  <span
+                    className={cn(
+                      "inline-block text-[10.5px] font-semibold px-2 py-0.5 rounded border",
+                      badge.className
+                    )}
+                  >
+                    {badge.short}
+                  </span>
                   <p className="text-green-700 dark:text-green-400">
                     Correct: {question.correctOptionId} —{" "}
-                    {question.options.find((o) => o.id === question.correctOptionId)?.text}
+                    {
+                      question.options.find((o) => o.id === question.correctOptionId)
+                        ?.text
+                    }
                   </p>
                   {chosen && !isCorrect && (
                     <p className="text-red-600">
                       Your answer: {chosen} —{" "}
                       {question.options.find((o) => o.id === chosen)?.text}
-                      {question.distractorReasons?.[chosen as "A" | "B" | "C" | "D"]
-                        ? ` · ${question.distractorReasons[chosen as "A" | "B" | "C" | "D"]}`
-                        : ""}
                     </p>
                   )}
                   <p className="text-muted-foreground leading-relaxed">
@@ -546,8 +803,8 @@ export default function ExamRunner() {
           <ClipboardCheck className="w-5 h-5 text-[#1D4ED8]" />
           <div>
             <p className="text-xs text-muted-foreground">
-              {subjectId === "all" ? "Mixed subjects" : getSubjectById(subjectId)?.name} · question{" "}
-              {current + 1} of {questions.length}
+              {examMeta?.label} · question {current + 1} of {questions.length} · max{" "}
+              {examMeta?.maxMarks} marks
             </p>
             <p className="text-sm font-bold text-foreground">
               Answered {answeredCount}/{questions.length} · marked {marked.size}
@@ -672,13 +929,22 @@ export default function ExamRunner() {
             ))}
           </div>
           <div className="space-y-1 text-[11px] text-muted-foreground">
-            <p><span className="inline-block w-2.5 h-2.5 rounded-sm bg-green-300 mr-1.5" />Answered</p>
-            <p><span className="inline-block w-2.5 h-2.5 rounded-sm bg-amber-300 mr-1.5" />Marked</p>
-            <p><span className="inline-block w-2.5 h-2.5 rounded-sm border border-border mr-1.5" />Unanswered</p>
+            <p>
+              <span className="inline-block w-2.5 h-2.5 rounded-sm bg-green-300 mr-1.5" />
+              Answered
+            </p>
+            <p>
+              <span className="inline-block w-2.5 h-2.5 rounded-sm bg-amber-300 mr-1.5" />
+              Marked
+            </p>
+            <p>
+              <span className="inline-block w-2.5 h-2.5 rounded-sm border border-border mr-1.5" />
+              Unanswered
+            </p>
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed pt-1 border-t border-border">
-            Keys 1–4 select an option; arrow keys move between questions. The
-            test submits automatically when the timer reaches zero.
+            Keys 1–4 select an option; arrow keys move between questions. The test
+            submits automatically when the timer reaches zero.
           </p>
         </aside>
       </div>
@@ -693,8 +959,8 @@ export default function ExamRunner() {
             <p className="text-xs text-muted-foreground leading-relaxed">
               {questions.length - answeredCount} question
               {questions.length - answeredCount === 1 ? "" : "s"} unanswered.
-              Unanswered questions score zero; wrong answers lose{" "}
-              {negative === 0 ? "nothing" : `${negative} mark${negative === 1 ? "" : "s"}`}.
+              Unanswered questions score zero
+              {examMeta ? `; ${formatMarking(examMeta.marks)}` : ""}.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
@@ -713,6 +979,91 @@ export default function ExamRunner() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function FullExamCard({
+  pattern,
+  availability,
+  pyqAvailable,
+  onPractice,
+  onStart,
+}: {
+  pattern: ExamPattern;
+  availability: ModeAvailability;
+  pyqAvailable: number;
+  onPractice: () => void;
+  onStart: () => void;
+}) {
+  const stats = [
+    { label: "Questions", value: String(pattern.totalQuestions) },
+    { label: "Duration", value: `${pattern.durationMinutes} min` },
+    { label: "Maximum marks", value: String(pattern.maxMarks) },
+    { label: "Sections", value: `${pattern.sections.length} × ${pattern.sections[0]?.questionCount}` },
+  ];
+  const pct = Math.min(100, Math.round((availability.available / pattern.totalQuestions) * 100));
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-bold text-foreground">{pattern.name}</h2>
+          <p className="text-[11px] text-muted-foreground mt-0.5 max-w-xl">
+            {pattern.reference.basis}
+          </p>
+        </div>
+        <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200 shrink-0">
+          Reference configuration
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        {stats.map((stat) => (
+          <div key={stat.label} className="rounded-lg border border-border bg-background px-3 py-2">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              {stat.label}
+            </p>
+            <p className="font-mono text-sm font-bold text-foreground">{stat.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <p className="text-[11px] text-muted-foreground">
+        Marking: {formatMarking(pattern.marks)} · Section time:{" "}
+        {pattern.sections[0]?.minutes} min each
+      </p>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <span>
+            Eligible questions: {availability.available} of {pattern.totalQuestions}
+          </span>
+          <span>{pct}%</span>
+        </div>
+        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+          <div className="h-full bg-[#1D4ED8]" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+          {availability.note} Verified PYQs available: {pyqAvailable}.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          onClick={onPractice}
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border border-border hover:bg-muted"
+        >
+          <Play className="w-3.5 h-3.5" /> Practice with available questions
+        </button>
+        <button
+          onClick={onStart}
+          disabled={!availability.canStart}
+          className="h-9 px-4 rounded-lg text-xs font-semibold bg-[#1D4ED8] text-white disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Start full-length paper
+        </button>
+      </div>
     </div>
   );
 }

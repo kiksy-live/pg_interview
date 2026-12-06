@@ -13,7 +13,7 @@ Status is stated as built, not as intended.
 | 2 | Commercial heart sourcing + comparison | **Complete as research** — 6 candidates documented, 2 downloaded and measured, no approved production asset |
 | 3 | Asset processing pipeline | **Partial** — GLB inspection automated; Blender extraction manual; repair/segmentation/compression absent |
 | 4 | Reusable 3D engine | **Partial** — viewer exists for anatomical 3D, cycle, schematic; no shared layer/tour/quiz engine across organs |
-| 5 | Major anatomy library | **Started** — 7 anatomical topics live at organ level; parametric heart lab plus the integrated 18-structure Z-Anatomy dataset viewer |
+| 5 | Major anatomy library | **Started** — 7 anatomical topics live at organ level; integrated 18-structure Z-Anatomy heart dataset viewer |
 | 6 | 19-subject visual resources | **Inventoried only** — 494 topics, 14 resources across 12 live topics, 0 verified |
 | 7 | Advanced visualisation (molecular, histology, DICOM, procedures) | **Not started** — models and data structures only |
 | 8 | Full app integration (learning modes, admin, progress) | **Not started** — student features beyond the heart lab do not exist |

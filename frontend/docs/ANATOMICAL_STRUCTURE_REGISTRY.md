@@ -25,7 +25,8 @@ Rules:
 
 ## 2. Existing viewer IDs (parametric heart)
 
-`lib/anatomy/heart-data-*.ts` defines 25 selectable structures:
+`lib/anatomy/heart-data-*.ts` defined 25 selectable structures. That module has since
+been deleted; the IDs below stay as the mapping reference for the dataset viewer:
 
 ```
 aorta, aortic-valve, chordae-tendineae, coronary-sinus, fossa-ovalis,

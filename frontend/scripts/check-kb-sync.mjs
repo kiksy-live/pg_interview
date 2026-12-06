@@ -2,8 +2,8 @@
 /**
  * Fails when the two copies of the knowledge base drift apart.
  *
- * frontend/shared/data/kb and backend/shared/data/kb hold the same three files
- * (subjects.ts, videos.ts, pyqs.ts). The duplication is deliberate: it lets each
+ * frontend/shared/data/kb and backend/shared/data/kb hold the same files
+ * (subjects, videos, PYQs and their provenance rules). The duplication is deliberate: it lets each
  * folder build without reading anything outside itself. This check is what keeps
  * the copies honest. It touches nothing and is safe to run any time.
  *

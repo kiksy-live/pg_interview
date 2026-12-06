@@ -84,7 +84,7 @@ submodule pointer) instead of its files. This project's `.git` lives at the repo
      "checks": {
        "knowledgeBase": { "ok": true, "subjects": 19, "topics": 116 },
        "llm": { "ok": true, "configured": true, "degraded": false },
-       "database": { "ok": true, "configured": false, "usedAtRuntime": false }
+       "database": { "ok": true, "configured": false, "readPath": "bank", "fallback": "bundled knowledge base" }
      }
    }
    ```

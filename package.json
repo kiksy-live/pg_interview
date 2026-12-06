@@ -21,6 +21,7 @@
     "audit:platform": "node scripts/audit/platform-audit.mjs",
     "audit:tracker": "node scripts/audit/implementation-tracker.mjs",
     "audit:anatomy": "node scripts/audit/anatomy-models.mjs",
+    "audit:pyq": "node scripts/audit/pyq-provenance.mjs",
     "audit:syllabus": "node scripts/audit/syllabus-report.mjs --markdown",
     "start:frontend": "npm --prefix frontend start",
     "start:backend": "npm --prefix backend start",

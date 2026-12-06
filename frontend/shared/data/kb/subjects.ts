@@ -35,13 +35,9 @@ export interface ThreeDConfig {
   embedUrl?: string; // Optional external 3D iframe embed URL
   /** Real anatomical structures (open-anatomy-3d catalog keys) shown in 3D. */
   anatomyKeys?: string[];
-  /** Use the dedicated interactive heart anatomy laboratory. */
-  heartLab?: boolean;
   /**
    * Use the real segmented Z-Anatomy heart mesh (/models/heart-zanatomy.glb)
-   * with structure selection, isolate and anatomical view presets. Preferred
-   * over `heartLab` for the heart topic: HeartLab is a schematic built from
-   * primitives, the dataset is genuine anatomy.
+   * with structure selection, isolate and anatomical view presets.
    */
   heartDataset?: boolean;
   /** Attribution shown under the viewport for a sourced mesh. */

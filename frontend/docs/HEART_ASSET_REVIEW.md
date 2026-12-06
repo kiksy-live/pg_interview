@@ -1,12 +1,12 @@
 # Heart 3D asset replacement — review before integration
 
 Date: 1 December 2026
-Status: **asset obtained, reviewed and integrated as a dataset viewer.** The parametric lab
-remains the primary teaching model; the segmented dataset is available at
-`/library/heart-dataset` with attribution and is not clinically verified.
+Status: **asset obtained, reviewed and integrated as a dataset viewer.** The segmented
+dataset at `/library/heart-dataset` is now the only heart renderer in the app, with
+attribution, and is not clinically verified.
 
-The parametric heart previously in `lib/anatomy/*` is hereby retired as the intended
-final model. This document describes the replacement candidate, what it does and does
+The parametric heart that lived in `lib/anatomy/*` was retired as the intended final model
+and has since been deleted from the codebase. This document describes the replacement candidate, what it does and does
 not contain, and what still blocks a "medical-grade" claim.
 
 ---

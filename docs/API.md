@@ -32,7 +32,7 @@ Real dependency state. **Not** rate limited (Render probes it).
   "checks": {
     "knowledgeBase": { "ok": true, "subjects": 19, "topics": 116, "videos": 58, "pyqs": 29 },
     "llm": { "ok": true, "configured": false, "degraded": true },
-    "database": { "ok": true, "configured": false, "usedAtRuntime": false }
+    "database": { "ok": true, "configured": false, "readPath": "bank", "fallback": "bundled knowledge base" }
   }
 }
 ```
@@ -75,13 +75,83 @@ Response: `{ videos: [...], references: [...] }`, plus `mode: "url_match" | "rag
 | `subjectId`, `topicId`, `exam`, `year` | string | `all` or omitted disables the filter. |
 | `q` | string, ≤200 | Case-insensitive match on question, options, explanation and tags. |
 
-Response: `{ count, questions: [...] }` where each question carries `options`,
+Response: `{ count, verifiedPyq, source, questions: [...] }` where each question carries `options`,
 `correctOptionId`, `correctExplanation`, `distractorReasons`, `exam`, `year`, `topicId`,
-`subjectId`.
+`subjectId`, plus its provenance:
+
+**Source.** When `DATABASE_URL` is set, questions are read from the Prisma `Pyq` table
+(provenance columns included) and `source` is `"database"`. Otherwise — or when the
+table is empty, a stored row is structurally unusable, or the database is unreachable —
+the bundled bank answers and `source` is `"bank"`. Both paths emit the same shape, so
+labels cannot depend on which store answered. `skipped` rows are logged, never served.
+
+```json
+{
+  "provenance": {
+    "category": "unverified",
+    "source": null,
+    "verified": false,
+    "confidence": "low",
+    "label": "Unverified — source not recorded",
+    "shortLabel": "Unverified",
+    "description": "No source is recorded for this question, ..."
+  },
+  "isVerifiedPyq": false,
+  "examYearLabel": "NEET PG '24 (unconfirmed)"
+}
+```
+
+The labels and the `isVerifiedPyq` gate come from `shared/data/kb/pyqProvenance.ts`,
+the same file the web UI imports, so the API cannot describe a question as more
+confirmed than the bank records. `verifiedPyq` is the number of returned questions
+that may honestly be called previous-year questions (currently 0).
 
 ---
 
 ## `GET /api/describe?topicId=...`
+
+## `GET /api/pyq/trends`
+
+Repeated-question trend analysis and high-yield ranking, computed from the bank on
+every request. No parameters.
+
+Only a question that passes the same gate as the UI (`isVerifiedPyq`: `official`
+or `verified-source`, `verified`, with a recorded `source`) counts as evidence, and
+concepts are grouped by the recorded `topicId`. Questions that fail the gate are
+reported in `excluded` and never contribute a year. With no eligible questions the
+report returns `insufficientEvidence: true` and ranks nothing.
+
+```json
+{
+  "source": "bank",
+  "bankQuestions": 29,
+  "eligibleQuestions": 0,
+  "excluded": { "noProvenance": 0, "noSource": 29, "notVerified": 0, "notPyqCategory": 0 },
+  "topics": [
+    { "subjectId": "anatomy", "topicId": "anatomy-skull", "topicTitle": "Skull",
+      "bankQuestions": 1, "eligibleQuestions": 0, "years": [], "exams": [],
+      "state": "no-verified-source", "note": "1 question in the bank, but none has a verified source. ..." }
+  ],
+  "highYield": { "ranked": [], "unranked": [], "caveat": "..." },
+  "unmappedTopicIds": [],
+  "insufficientEvidence": true,
+  "headline": "0 of 29 questions have a verified recorded source, so no repetition trend or high-yield priority can be computed."
+}
+```
+
+`state` is `no-questions` | `no-verified-source` | `single-year` | `repeated`.
+`source` is `database` or `bank`, resolved exactly as for `GET /api/pyq`, so the
+report always describes the questions the list endpoint would serve.
+High-yield tiers: `very-high` (P1) at 3+ distinct examination years, `high` (P2) at
+2. A single-year topic is returned in `unranked` with `priority: null` and its
+reason; it is never assigned a priority. The sum of `excluded` values plus
+`eligibleQuestions` always equals `bankQuestions`.
+
+Eligibility and grouping rules, and the list of claims this project refuses to
+print, are internal to `shared/data/kb/pyqTrends.ts` and are not part of the
+response. Only the computed `highYield.caveat` is served.
+
+---
 
 LLM topic description, RAG-grounded and cached (keyed on a hash of the topic record, so an
 edited topic cannot serve a stale answer).

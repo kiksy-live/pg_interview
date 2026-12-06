@@ -21,9 +21,7 @@ organised the same way, with the boundary kept explicit:
             │ produced from
   Blender 4.2 headless (manual, documented) ──► docs/heart-asset/*.glb
 
-  data/kb/subjects.ts ──► components/study/ThreeDViewer.tsx ──► HeartLab / ThreeDScene / InteractiveVisuals
-                                                     ▲
-                                        lib/anatomy/* (parametric heart, 25 structures)
+  data/kb/subjects.ts ──► components/study/ThreeDViewer.tsx ──► HeartDatasetViewer / SpineLab / ThreeDScene
 ```
 
 Assets never embed themselves in a React component. The viewer takes a topic's config and
@@ -37,15 +35,14 @@ selects a renderer; the inventory and registry decide what a topic is *supposed*
 | Styling | Tailwind, 60-30-10 palette | unchanged |
 | State | Zustand + localStorage | unchanged |
 | 3D | three.js 0.187, React Three Fiber 9, drei 10 | unchanged |
-| Heart lab | `components/anatomy/*` + `lib/anatomy/*` | 25 parametric structures, tour, flow, quiz |
+| Heart | `components/anatomy/HeartDatasetViewer.tsx` | 18 Z-Anatomy structures, selection, isolate, presets |
 | Whole-body anatomy | `public/models/anatomy-male.glb` (BodyParts3D, CC BY 4.0) | organ-level meshes |
 | Content | `data/kb/subjects.ts`, `videos.ts`, `pyqs.ts` | 19 subjects |
 | AI | Gemini via `lib/llm/*` + RAG cache | unchanged |
 
-Routes: `/study`, `/pyq`, `/viva`, `/library`, `/library/heart-dataset` (new). The
-parametric heart remains the primary teaching model for `anatomy-heart`; the segmented
-Z-Anatomy dataset is served by its own viewer, with attribution, at
-`/library/heart-dataset`.
+Routes: `/study`, `/pyq`, `/viva`, `/library`, `/library/heart-dataset` (new). The segmented
+Z-Anatomy dataset is the only heart renderer for `anatomy-heart`, and it is also served,
+with attribution, at `/library/heart-dataset`.
 
 ## 3. New layers added
 
