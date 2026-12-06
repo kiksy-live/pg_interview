@@ -39,6 +39,9 @@ before(async () => {
       PORT: String(PORT),
       NODE_ENV: "test",
       CORS_ORIGINS: "https://allowed.example",
+      // Force the bank path here; the database path is covered by
+      // tests/pyq-source.test.mjs with injected rows.
+      DATABASE_URL: "",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -169,6 +172,63 @@ describe("videos and pyq", () => {
     const body = await res.json();
     assert.ok(body.count >= 0);
     assert.ok(body.questions.every((q) => q.subjectId === "anatomy"));
+  });
+
+  it("serves the same provenance labels the UI shows", async () => {
+    const res = await fetch(`${BASE}/api/pyq?subjectId=anatomy`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.ok(body.questions.length > 0);
+    for (const q of body.questions) {
+      assert.ok(q.provenance, `${q.id} has no provenance`);
+      assert.equal(q.provenance.label, "Unverified — source not recorded");
+      assert.equal(q.provenance.shortLabel, "Unverified");
+      assert.equal(typeof q.provenance.description, "string");
+      assert.equal(q.isVerifiedPyq, false);
+      // An unverified question must not present its exam/year as confirmed.
+      assert.ok(q.examYearLabel.endsWith("(unconfirmed)"), q.examYearLabel);
+    }
+    assert.equal(body.verifiedPyq, 0);
+    assert.equal(body.source, "bank");
+  });
+
+  it("serves a trend report that refuses to rank unverified questions", async () => {
+    const [trendRes, pyqRes] = await Promise.all([
+      fetch(`${BASE}/api/pyq/trends`),
+      fetch(`${BASE}/api/pyq`),
+    ]);
+    assert.equal(trendRes.status, 200);
+    assert.equal(pyqRes.status, 200);
+
+    const report = await trendRes.json();
+    const bank = await pyqRes.json();
+
+    assert.equal(report.source, "bank");
+
+    // Rule text and the refused-claims list are internal to the module.
+    assert.equal(report.rules, undefined);
+    assert.equal(report.forbiddenClaims, undefined);
+
+    // The report must cover the same bank and use the same gate as /api/pyq.
+    assert.equal(report.bankQuestions, bank.count);
+    assert.equal(report.eligibleQuestions, bank.verifiedPyq);
+    assert.equal(
+      Object.values(report.excluded).reduce((a, b) => a + b, 0) +
+        report.eligibleQuestions,
+      report.bankQuestions
+    );
+
+    // No verified sourced question exists, so nothing may be presented as a
+    // repetition trend or a priority.
+    assert.equal(report.eligibleQuestions, 0);
+    assert.equal(report.insufficientEvidence, true);
+    assert.equal(report.highYield.ranked.length, 0);
+    assert.deepEqual(report.highYield.unranked, []);
+    assert.equal(report.topics.filter((t) => t.state === "repeated").length, 0);
+    assert.ok(report.topics.every((t) => typeof t.note === "string" && t.note.length > 0));
+    assert.match(report.highYield.caveat, /does not predict/);
+    assert.deepEqual(report.unmappedTopicIds, []);
+    assert.match(report.headline, /no repetition trend or high-yield priority/);
   });
 });
 

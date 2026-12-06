@@ -62,8 +62,19 @@ model Pyq {
   distractorReasons  Json
   difficulty         String   @default("medium")
   tags               String[] @default([])
+  // Provenance: why this row may (or may not) be called a past-year question.
+  // Mirrors PyqProvenance in shared/data/kb/pyqs.ts; "unverified" is the
+  // default so a row imported without a source can never look confirmed.
+  provenanceCategory   String  @default("unverified")
+  provenanceSourceLabel String?
+  provenanceSourceUrl  String?
+  provenanceVerified   Boolean @default(false)
+  provenanceConfidence String  @default("low")
   embedding          Float[] // pgvector when available
   topic              Topic    @relation(fields: [topicId], references: [id])
+
+  @@index([provenanceCategory])
+  @@index([provenanceVerified])
 }
 
 model TopicDescription {

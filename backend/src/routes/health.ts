@@ -51,9 +51,10 @@ function buildHealth() {
       database: {
         ok: true,
         configured: Boolean(process.env.DATABASE_URL),
-        // The deployed API reads the bundled knowledge base; Postgres is
-        // optional and only used by the Prisma schema for future writes.
-        usedAtRuntime: false,
+        // The PYQ routes read Postgres when configured and fall back to the
+        // bundled knowledge base if the table is empty or unreachable.
+        readPath: process.env.DATABASE_URL ? "database" : "bank",
+        fallback: "bundled knowledge base",
       },
     },
   };
