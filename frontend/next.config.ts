@@ -34,7 +34,9 @@ export default function createNextConfig(phase: string): NextConfig {
             { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
             {
               key: "Permissions-Policy",
-              value: "camera=(), microphone=(), geolocation=()",
+              // The AI Live Tutor needs the microphone for 
+              // speech input; camera and geolocation stay disabled.
+              value: "camera=(), microphone=(self), geolocation=()",
             },
           ],
         },

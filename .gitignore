@@ -16,3 +16,14 @@ dist/
 # Local snapshots and editor scratch output: never part of a deploy.
 backups/
 .cloud-attachments/
+
+# Student accounts when AUTH_STORE_PATH points at the default local file.
+backend/data/
+
+# Google service-account keys — never commit a private key.
+backend/secrets/
+*service-account*.json
+*credentials*.json
+
+# Clean source archive produced by scripts/package-source.ps1
+pg-interview-source.zip

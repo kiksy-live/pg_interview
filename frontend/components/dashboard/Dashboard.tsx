@@ -11,15 +11,19 @@ import {
   Brain,
   ClipboardCheck,
   Clock,
+  History,
   Layers,
   TrendingDown,
 } from "lucide-react";
 import { SUBJECTS, getSubjectById, getTopicById } from "@pg/shared/data/kb/subjects";
 import { getVideosForTopic } from "@pg/shared/data/kb/videos";
 import { useAppStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
+import { PROGRESS_EVENT, type LearningEvent } from "@/lib/learning-progress";
 import {
   getDueRevisionCount,
   getExamAttempts,
+  getLearningHistory,
   getQuizScores,
   getSyllabusStats,
   getViewedTopicIds,
@@ -33,22 +37,45 @@ import { cn } from "@/lib/utils";
 const fmtDate = (ms: number) =>
   new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
+function fmtRelative(ms: number): string {
+  const diff = Math.max(0, Date.now() - ms);
+  if (diff < 60_000) return "Just now";
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} min ago`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} hr ago`;
+  if (diff < 7 * 86_400_000) return `${Math.floor(diff / 86_400_000)} d ago`;
+  return fmtDate(ms);
+}
+
 export default function Dashboard() {
   const router = useRouter();
   const { selectedTopic, setSelectedSubject, setSelectedTopic, setSelectedVideo } = useAppStore();
+  const { student, status } = useAuth();
 
   const stats = useMemo(() => getSyllabusStats(), []);
   const [viewed, setViewed] = useState<Set<string>>(new Set());
   const [scores, setScores] = useState<Record<string, QuizScore>>({});
   const [attempts, setAttempts] = useState<ExamAttemptSummary[]>([]);
+  const [history, setHistory] = useState<LearningEvent[]>([]);
   const [due, setDue] = useState(0);
 
   useEffect(() => {
-    setViewed(getViewedTopicIds());
-    setScores(getQuizScores());
-    setAttempts(getExamAttempts());
-    setDue(getDueRevisionCount());
+    const refresh = () => {
+      setViewed(getViewedTopicIds());
+      setScores(getQuizScores());
+      setAttempts(getExamAttempts());
+      setHistory(getLearningHistory());
+      setDue(getDueRevisionCount());
+    };
+    refresh();
+    window.addEventListener(PROGRESS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(PROGRESS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, []);
+
+  const firstName = student?.name.trim().split(/\s+/)[0] ?? "";
 
   const weakTopics = useMemo(() => getWeakTopics(scores), [scores]);
   const weakSubjects = useMemo(() => getWeakSubjects(attempts), [attempts]);
@@ -72,7 +99,24 @@ export default function Dashboard() {
     router.push("/study");
   };
 
-  const continueRow = selectedTopic ? getTopicById(selectedTopic.id) : null;
+  const lastStudied = history.length > 0 ? getTopicById(history[0].topicId) : null;
+  const continueRow = lastStudied ?? (selectedTopic ? getTopicById(selectedTopic.id) : null);
+
+  // Accounts without a recent list yet may still have legacy viewed topics.
+  const recentRows = history
+    .map((entry) => ({ entry, meta: getTopicById(entry.topicId) }))
+    .filter((row): row is { entry: LearningEvent; meta: NonNullable<ReturnType<typeof getTopicById>> } =>
+      row.meta !== null
+    )
+    .slice(0, 6);
+
+  const legacyRows =
+    recentRows.length === 0
+      ? [...viewed]
+          .map((topicId) => getTopicById(topicId))
+          .filter((meta): meta is NonNullable<ReturnType<typeof getTopicById>> => meta !== null)
+          .slice(0, 6)
+      : [];
 
   const statsCards = [
     {
@@ -104,10 +148,15 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-10">
       <header className="space-y-1">
-        <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
+        <h1 className="text-xl font-bold text-foreground">
+          {student ? `Welcome back, ${firstName}` : "Dashboard"}
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Your progress on this device. Nothing is synced to an account, and no
-          content here is clinically reviewed.
+          {status === "authenticated" && student
+            ? `Signed in as ${student.email}. Topics you open, quiz scores and mock tests sync to this account.`
+            : status === "guest"
+              ? "Guest mode: your progress is saved on this device. Sign in to keep it across devices."
+              : "Your progress on this device. Nothing is clinically reviewed."}
         </p>
       </header>
 
@@ -179,7 +228,7 @@ export default function Dashboard() {
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             Cards come only from questions that exist in the bank. Ratings schedule
-            the next review; scheduling is stored in this browser.
+            the next review, and the schedule follows your study profile.
           </p>
           <Link
             href="/revision"
@@ -269,6 +318,72 @@ export default function Dashboard() {
           </Link>
         </section>
       </div>
+
+      {/* Recently studied */}
+      <section className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="flex items-center justify-between gap-3 p-4 border-b border-border">
+          <div>
+            <h2 className="text-sm font-bold text-foreground">Recently studied</h2>
+            <p className="text-[11px] text-muted-foreground">
+              Your last opened topics, most recent first.
+            </p>
+          </div>
+          <History className="w-4 h-4 text-muted-foreground/70" />
+        </div>
+
+        {recentRows.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 p-3">
+            {recentRows.map(({ entry, meta }) => (
+              <button
+                key={entry.topicId}
+                onClick={() => openTopic(entry.topicId)}
+                className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5 text-left hover:border-[#1D4ED8]/40 hover:bg-muted/50 transition-colors"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {meta.subject.name}
+                  </span>
+                  <span className="block text-xs font-semibold text-foreground truncate">
+                    {meta.topic.title}
+                  </span>
+                  <span className="block text-[10px] text-muted-foreground mt-0.5">
+                    {fmtRelative(entry.at)} · {entry.opens} {entry.opens === 1 ? "visit" : "visits"}
+                  </span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-[#1D4ED8] shrink-0 transition-colors" />
+              </button>
+            ))}
+          </div>
+        ) : legacyRows.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 p-3">
+            {legacyRows.map((meta) => (
+              <button
+                key={meta.topic.id}
+                onClick={() => openTopic(meta.topic.id)}
+                className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5 text-left hover:border-[#1D4ED8]/40 hover:bg-muted/50 transition-colors"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {meta.subject.name}
+                  </span>
+                  <span className="block text-xs font-semibold text-foreground truncate">
+                    {meta.topic.title}
+                  </span>
+                  <span className="block text-[10px] text-muted-foreground mt-0.5">
+                    Opened earlier
+                  </span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-[#1D4ED8] shrink-0 transition-colors" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="p-4 text-xs text-muted-foreground leading-relaxed">
+            Nothing studied yet. Open a topic from the study workspace and it will
+            appear here the next time you return.
+          </p>
+        )}
+      </section>
 
       {/* Subject coverage */}
       <section className="rounded-xl border border-border bg-card overflow-hidden">

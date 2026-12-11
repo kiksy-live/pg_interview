@@ -8,14 +8,18 @@
 import { spawn } from "node:child_process";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 const PORT = Number(process.env.TEST_PORT ?? 4399);
 const BASE = `http://127.0.0.1:${PORT}`;
 const SERVER = path.join(import.meta.dirname, "..", "dist", "server.js");
+const AUTH_DIR = mkdtempSync(path.join(tmpdir(), "pg-auth-test-"));
 
 let child;
 let serverLog = "";
+let authToken = "";
 
 async function waitForHealth(timeoutMs = 20_000) {
   const deadline = Date.now() + timeoutMs;
@@ -42,6 +46,10 @@ before(async () => {
       // Force the bank path here; the database path is covered by
       // tests/pyq-source.test.mjs with injected rows.
       DATABASE_URL: "",
+      // Keep test accounts out of the real local store.
+      AUTH_STORE: "file",
+      AUTH_STORE_PATH: path.join(AUTH_DIR, "students.json"),
+      AUTH_SECRET: "test-only-secret-value-at-least-16-chars",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -52,6 +60,7 @@ before(async () => {
 
 after(() => {
   child?.kill();
+  rmSync(AUTH_DIR, { recursive: true, force: true });
 });
 
 describe("health", () => {
@@ -265,6 +274,131 @@ describe("errors and limits", () => {
     const long = "a".repeat(5000);
     const res = await fetch(`${BASE}/api/describe?topicId=${long}`);
     assert.equal(res.status, 400);
+  });
+});
+
+describe("student accounts", () => {
+  const email = "student@example.com";
+  const password = "correct-horse-9";
+
+  it("rejects a short password", async () => {
+    const res = await fetch(`${BASE}/api/auth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "Test Student", email, password: "short" }),
+    });
+    assert.equal(res.status, 400);
+  });
+
+  it("registers and returns a session", async () => {
+    const res = await fetch(`${BASE}/api/auth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "Test Student", email, password }),
+    });
+    assert.equal(res.status, 201);
+    const body = await res.json();
+    assert.equal(body.student.email, email);
+    assert.equal(body.student.name, "Test Student");
+    assert.ok(body.token.length > 20);
+    // The stored hash must never travel to the client.
+    assert.equal(JSON.stringify(body).includes("scrypt$"), false);
+    authToken = body.token;
+  });
+
+  it("rejects a duplicate email", async () => {
+    const res = await fetch(`${BASE}/api/auth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "Someone Else", email, password }),
+    });
+    assert.equal(res.status, 409);
+  });
+
+  it("rejects a wrong password without revealing the account", async () => {
+    const res = await fetch(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password: "not-the-password" }),
+    });
+    assert.equal(res.status, 401);
+    const body = await res.json();
+    assert.equal(body.error, "Invalid email or password");
+  });
+
+  it("signs in with the right password", async () => {
+    const res = await fetch(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.ok(body.token.length > 20);
+    authToken = body.token;
+  });
+
+  it("requires a token for the account endpoint", async () => {
+    const res = await fetch(`${BASE}/api/auth/me`);
+    assert.equal(res.status, 401);
+  });
+
+  it("restores the signed-in student", async () => {
+    const res = await fetch(`${BASE}/api/auth/me`, {
+      headers: { authorization: `Bearer ${authToken}` },
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.student.email, email);
+  });
+
+  it("saves and returns the learning record", async () => {
+    const now = Date.now();
+    const res = await fetch(`${BASE}/api/me/progress`, {
+      method: "PUT",
+      headers: {
+        authorization: `Bearer ${authToken}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        progress: {
+          viewed: ["anatomy-heart", "not-a-real-topic"],
+          scores: { "anatomy-heart": { correct: 3, total: 4 } },
+          attempts: [],
+          history: [
+            { topicId: "anatomy-heart", subjectId: "anatomy", at: now, opens: 2 },
+          ],
+          revision: {},
+          updatedAt: now,
+        },
+      }),
+    });
+    assert.equal(res.status, 200);
+    const saved = await res.json();
+    assert.deepEqual(saved.progress.viewed, ["anatomy-heart"]);
+    assert.equal(saved.progress.scores["anatomy-heart"].correct, 3);
+    assert.equal(saved.progress.history[0].topicId, "anatomy-heart");
+
+    const restored = await fetch(`${BASE}/api/me/progress`, {
+      headers: { authorization: `Bearer ${authToken}` },
+    });
+    assert.equal(restored.status, 200);
+    const body = await restored.json();
+    assert.deepEqual(body.progress.viewed, ["anatomy-heart"]);
+    assert.equal(typeof body.updatedAt, "number");
+  });
+
+  it("logout invalidates existing tokens", async () => {
+    const out = await fetch(`${BASE}/api/auth/logout`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${authToken}` },
+    });
+    assert.equal(out.status, 200);
+
+    const me = await fetch(`${BASE}/api/auth/me`, {
+      headers: { authorization: `Bearer ${authToken}` },
+    });
+    assert.equal(me.status, 401);
   });
 });
 

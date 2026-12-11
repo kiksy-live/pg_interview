@@ -1,26 +1,26 @@
 {
   "summary": {
-    "generatedAt": "2026-12-03T04:49:37.759Z",
+    "generatedAt": "2026-12-11T08:54:11.286Z",
     "subjects": 19,
     "topics": 116,
     "topicsAudited": 116,
-    "topicsCompleted": 108,
+    "topicsCompleted": 114,
     "topicsVisuallyVerified": 6,
     "topicsPartial": 0,
-    "topicsSimulationOnly": 6,
+    "topicsSimulationOnly": 0,
     "topicsNotRequired": 2,
     "topicsBlocked": 0,
-    "topicsRemaining": 6,
+    "topicsRemaining": 0,
     "meshAssets": 3,
-    "meshTopics": 11,
+    "meshTopics": 16,
     "fullyLabelledModels": 3,
     "registeredStructures": 88,
     "interactiveDiagrams": 97,
-    "diagramTopics": 97,
-    "simulations": 6,
+    "diagramTopics": 98,
+    "simulations": 0,
     "clinicalImageResources": 0,
     "cartoonPlaceholdersReplaced": 3,
-    "topicsWithCompleteTeachingPanels": 108,
+    "topicsWithCompleteTeachingPanels": 113,
     "registries": [
       {
         "asset": "bodyparts3d-male",
@@ -53,24 +53,28 @@
       "pyqCount": 12,
       "visualization": {
         "type": "anatomy-3d",
-        "rendererId": "procedural-skull-foramina",
+        "rendererId": "anatomy-atlas",
         "available": true,
-        "assetId": "procedural:skull-foramina",
-        "assetPath": null,
-        "licence": null,
-        "attribution": null,
+        "assetId": "bodyparts3d-male",
+        "assetPath": "/models/anatomy-male.glb",
+        "licence": "CC BY 4.0",
+        "attribution": "BodyParts3D © DBCLS — open-anatomy-3d (CC BY 4.0)",
         "reason": null,
-        "qualityClass": "B"
+        "qualityClass": "A"
       },
       "structures": {
-        "mode": "none",
-        "registryAsset": null,
-        "required": 0,
-        "registered": 0,
-        "completeTeaching": 0,
+        "mode": "mesh-nodes",
+        "registryAsset": "bodyparts3d-male",
+        "required": 2,
+        "registered": 2,
+        "completeTeaching": 2,
         "missing": [],
         "incomplete": [],
-        "annotationOnly": []
+        "annotationOnly": [
+          "Nephron (glomerulus, tubules)",
+          "Individual coronary branches",
+          "Individual vertebrae C1–L5"
+        ]
       },
       "teaching": {
         "summary": true,
@@ -81,8 +85,8 @@
         "objectives": false,
         "quiz": false
       },
-      "status": "interaction-implemented",
-      "statusLabel": "Interaction implemented — staged simulation (no structure registry)",
+      "status": "completed",
+      "statusLabel": "Completed — labels, teaching panel and interaction",
       "visuallyVerified": false,
       "verifiedAt": null
     },
@@ -285,7 +289,7 @@
         "type": "anatomy-3d",
         "rendererId": "spine-lab",
         "available": true,
-        "assetId": "procedural:spine-lab",
+        "assetId": "procedural:spine-lab-reconstruction",
         "assetPath": null,
         "licence": null,
         "attribution": null,
@@ -509,25 +513,29 @@
       "highYield": true,
       "pyqCount": 15,
       "visualization": {
-        "type": "physiology-simulation",
-        "rendererId": "procedural-cardiac-cycle",
+        "type": "anatomy-3d",
+        "rendererId": "anatomy-atlas",
         "available": true,
-        "assetId": "procedural:cardiac-cycle",
-        "assetPath": null,
-        "licence": null,
-        "attribution": null,
+        "assetId": "bodyparts3d-male",
+        "assetPath": "/models/anatomy-male.glb",
+        "licence": "CC BY 4.0",
+        "attribution": "BodyParts3D © DBCLS — open-anatomy-3d (CC BY 4.0)",
         "reason": null,
-        "qualityClass": "B"
+        "qualityClass": "A"
       },
       "structures": {
-        "mode": "none",
-        "registryAsset": null,
-        "required": 0,
-        "registered": 0,
-        "completeTeaching": 0,
+        "mode": "mesh-nodes",
+        "registryAsset": "bodyparts3d-male",
+        "required": 2,
+        "registered": 2,
+        "completeTeaching": 2,
         "missing": [],
         "incomplete": [],
-        "annotationOnly": []
+        "annotationOnly": [
+          "Nephron (glomerulus, tubules)",
+          "Individual coronary branches",
+          "Individual vertebrae C1–L5"
+        ]
       },
       "teaching": {
         "summary": true,
@@ -538,8 +546,8 @@
         "objectives": false,
         "quiz": false
       },
-      "status": "interaction-implemented",
-      "statusLabel": "Interaction implemented — staged simulation (no structure registry)",
+      "status": "visually-verified",
+      "statusLabel": "Visually verified in the running app",
       "visuallyVerified": true,
       "verifiedAt": "2026-12-03"
     },
@@ -1288,18 +1296,18 @@
       "pyqCount": 16,
       "visualization": {
         "type": "biochemistry-pathway",
-        "rendererId": "procedural-apoptosis",
+        "rendererId": "schematic-diagram",
         "available": true,
-        "assetId": "procedural:apoptosis-pathway",
+        "assetId": "schematic:apoptosis-pathway",
         "assetPath": null,
         "licence": null,
         "attribution": null,
         "reason": null,
-        "qualityClass": "B"
+        "qualityClass": "C"
       },
       "structures": {
-        "mode": "none",
-        "registryAsset": null,
+        "mode": "diagram-nodes",
+        "registryAsset": "diagram:undefined",
         "required": 0,
         "registered": 0,
         "completeTeaching": 0,
@@ -1316,8 +1324,8 @@
         "objectives": false,
         "quiz": false
       },
-      "status": "interaction-implemented",
-      "statusLabel": "Interaction implemented — staged simulation (no structure registry)",
+      "status": "completed",
+      "statusLabel": "Completed — labelled diagram, stages and self-assessment",
       "visuallyVerified": false,
       "verifiedAt": null
     },
@@ -3579,24 +3587,28 @@
       "pyqCount": 12,
       "visualization": {
         "type": "anatomy-3d",
-        "rendererId": "procedural-tof",
+        "rendererId": "anatomy-atlas",
         "available": true,
-        "assetId": "procedural:tetralogy-fallot",
-        "assetPath": null,
-        "licence": null,
-        "attribution": null,
+        "assetId": "bodyparts3d-male",
+        "assetPath": "/models/anatomy-male.glb",
+        "licence": "CC BY 4.0",
+        "attribution": "BodyParts3D © DBCLS — open-anatomy-3d (CC BY 4.0)",
         "reason": null,
-        "qualityClass": "B"
+        "qualityClass": "A"
       },
       "structures": {
-        "mode": "none",
-        "registryAsset": null,
-        "required": 0,
-        "registered": 0,
-        "completeTeaching": 0,
+        "mode": "mesh-nodes",
+        "registryAsset": "bodyparts3d-male",
+        "required": 2,
+        "registered": 2,
+        "completeTeaching": 2,
         "missing": [],
         "incomplete": [],
-        "annotationOnly": []
+        "annotationOnly": [
+          "Nephron (glomerulus, tubules)",
+          "Individual coronary branches",
+          "Individual vertebrae C1–L5"
+        ]
       },
       "teaching": {
         "summary": true,
@@ -3607,8 +3619,8 @@
         "objectives": false,
         "quiz": false
       },
-      "status": "interaction-implemented",
-      "statusLabel": "Interaction implemented — staged simulation (no structure registry)",
+      "status": "completed",
+      "statusLabel": "Completed — labels, teaching panel and interaction",
       "visuallyVerified": false,
       "verifiedAt": null
     },
@@ -3794,24 +3806,28 @@
       "pyqCount": 8,
       "visualization": {
         "type": "anatomy-3d",
-        "rendererId": "procedural-spine",
+        "rendererId": "anatomy-atlas",
         "available": true,
-        "assetId": "procedural:thoracolumbar-spine",
-        "assetPath": null,
-        "licence": null,
-        "attribution": null,
+        "assetId": "bodyparts3d-male",
+        "assetPath": "/models/anatomy-male.glb",
+        "licence": "CC BY 4.0",
+        "attribution": "BodyParts3D © DBCLS — open-anatomy-3d (CC BY 4.0)",
         "reason": null,
-        "qualityClass": "B"
+        "qualityClass": "A"
       },
       "structures": {
-        "mode": "none",
-        "registryAsset": null,
-        "required": 0,
-        "registered": 0,
-        "completeTeaching": 0,
+        "mode": "mesh-nodes",
+        "registryAsset": "bodyparts3d-male",
+        "required": 2,
+        "registered": 2,
+        "completeTeaching": 2,
         "missing": [],
         "incomplete": [],
-        "annotationOnly": []
+        "annotationOnly": [
+          "Nephron (glomerulus, tubules)",
+          "Individual coronary branches",
+          "Individual vertebrae C1–L5"
+        ]
       },
       "teaching": {
         "summary": true,
@@ -3822,8 +3838,8 @@
         "objectives": false,
         "quiz": false
       },
-      "status": "interaction-implemented",
-      "statusLabel": "Interaction implemented — staged simulation (no structure registry)",
+      "status": "visually-verified",
+      "statusLabel": "Visually verified in the running app",
       "visuallyVerified": true,
       "verifiedAt": "2026-12-03"
     },
@@ -4009,24 +4025,28 @@
       "pyqCount": 12,
       "visualization": {
         "type": "anatomy-3d",
-        "rendererId": "procedural-eye-orbit",
+        "rendererId": "anatomy-atlas",
         "available": true,
-        "assetId": "procedural:eye-orbit",
-        "assetPath": null,
-        "licence": null,
-        "attribution": null,
+        "assetId": "bodyparts3d-male",
+        "assetPath": "/models/anatomy-male.glb",
+        "licence": "CC BY 4.0",
+        "attribution": "BodyParts3D © DBCLS — open-anatomy-3d (CC BY 4.0)",
         "reason": null,
-        "qualityClass": "B"
+        "qualityClass": "A"
       },
       "structures": {
-        "mode": "none",
-        "registryAsset": null,
-        "required": 0,
-        "registered": 0,
-        "completeTeaching": 0,
+        "mode": "mesh-nodes",
+        "registryAsset": "bodyparts3d-male",
+        "required": 2,
+        "registered": 2,
+        "completeTeaching": 2,
         "missing": [],
         "incomplete": [],
-        "annotationOnly": []
+        "annotationOnly": [
+          "Nephron (glomerulus, tubules)",
+          "Individual coronary branches",
+          "Individual vertebrae C1–L5"
+        ]
       },
       "teaching": {
         "summary": true,
@@ -4037,8 +4057,8 @@
         "objectives": false,
         "quiz": false
       },
-      "status": "interaction-implemented",
-      "statusLabel": "Interaction implemented — staged simulation (no structure registry)",
+      "status": "completed",
+      "statusLabel": "Completed — labels, teaching panel and interaction",
       "visuallyVerified": false,
       "verifiedAt": null
     },

@@ -6,10 +6,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "esbuild src/server.ts --bundle --platform=node --target=node20 --format=cjs --external:@prisma/client --outfile=dist/server.js",
+    "dev": "tsx watch --env-file-if-exists=.env.local --env-file-if-exists=.env src/server.ts",
+    "build": "prisma generate && esbuild src/server.ts --bundle --platform=node --target=node20 --format=cjs --external:@prisma/client --outfile=dist/server.js",
     "start": "node dist/server.js",
-    "test": "npm run build && node --test tests/api.test.mjs tests/pyq-trends.test.mjs tests/pyq-source.test.mjs tests/exam-patterns.test.mjs",
+    "test": "npm run build && node --test",
     "typecheck": "tsc --noEmit",
     "db:push": "node --env-file-if-exists=.env.local --env-file-if-exists=.env prisma/db-push.mjs",
     "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local --env-file-if-exists=.env prisma/seed.mjs",

@@ -5,124 +5,124 @@ Status is derived from what exists, not from intent. No topic is complete.
 
 | Topic ID | Subject | HY | Visual | Video | MCQ | Notes | Status |
 |---|---|---:|---|---:|---:|---|---|
-| `anatomy-skull` | Anatomy | yes | procedural-skull-foramina | 1 | 1 | derived | partial |
-| `anatomy-brachial-plexus` | Anatomy | yes | **unavailable** | 1 | 1 | **none** | partial |
+| `anatomy-skull` | Anatomy | yes | anatomy-atlas | 1 | 1 | derived | partial |
+| `anatomy-brachial-plexus` | Anatomy | yes | schematic-diagram | 1 | 1 | derived | partial |
 | `anatomy-heart` | Anatomy | yes | heart-dataset | 1 | 0 | derived | partial |
 | `anatomy-liver` | Anatomy | — | anatomy-atlas | 1 | 0 | derived | partial |
 | `anatomy-kidney` | Anatomy | yes | anatomy-atlas | 1 | 0 | derived | partial |
-| `anatomy-vertebral-column` | Anatomy | yes | anatomy-atlas | 1 | 0 | derived | partial |
+| `anatomy-vertebral-column` | Anatomy | yes | spine-lab | 1 | 0 | derived | partial |
 | `anatomy-eye` | Anatomy | — | anatomy-atlas | 1 | 0 | derived | partial |
-| `anatomy-ear` | Anatomy | — | **unavailable** | 1 | 0 | **none** | partial |
+| `anatomy-ear` | Anatomy | — | schematic-diagram | 1 | 0 | derived | partial |
 | `anatomy-lung` | Anatomy | — | anatomy-atlas | 1 | 0 | derived | partial |
 | `anatomy-perineum` | Anatomy | yes | anatomy-atlas | 1 | 0 | derived | partial |
-| `physiology-cardiac-cycle` | Physiology | yes | procedural-cardiac-cycle | 2 | 1 | derived | partial |
-| `physiology-action-potential` | Physiology | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `physiology-renal` | Physiology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `physiology-respiratory` | Physiology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `physiology-gi` | Physiology | — | **unavailable** | 1 | 0 | **none** | partial |
-| `physiology-endocrine` | Physiology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `physiology-neuro` | Physiology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `physiology-blood` | Physiology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `physiology-muscle` | Physiology | — | **unavailable** | 1 | 0 | **none** | partial |
-| `biochem-glycolysis` | Biochemistry | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `biochem-gluconeogenesis` | Biochemistry | yes | **unavailable** | 2 | 0 | **none** | partial |
-| `biochem-fatty-acids` | Biochemistry | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `biochem-amino-acids` | Biochemistry | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `biochem-vitamins` | Biochemistry | yes | **unavailable** | 0 | 1 | **none** | partial |
-| `biochem-enzymes` | Biochemistry | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `biochem-dna` | Biochemistry | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `biochem-protein` | Biochemistry | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `path-cell-injury` | Pathology | yes | **unavailable** | 2 | 0 | **none** | partial |
-| `path-apoptosis` | Pathology | yes | procedural-apoptosis | 3 | 2 | derived | partial |
-| `path-necrosis` | Pathology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `path-gangrene` | Pathology | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `path-inflammation` | Pathology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `path-healing` | Pathology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `path-neoplasia` | Pathology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `path-haematology` | Pathology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `path-cardiovascular` | Pathology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `path-kidney` | Pathology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `pharma-kinetics` | Pharmacology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `pharma-beta-blockers` | Pharmacology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `pharma-antibiotics` | Pharmacology | yes | **unavailable** | 2 | 0 | **none** | partial |
-| `pharma-nsaids` | Pharmacology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `pharma-antihypertensive` | Pharmacology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `pharma-anaesthetic` | Pharmacology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `pharma-autonomic` | Pharmacology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `pharma-cvs` | Pharmacology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `micro-bacteriology` | Microbiology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `micro-virology` | Microbiology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `micro-mycology` | Microbiology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `micro-parasitology` | Microbiology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `micro-immunology` | Microbiology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `micro-sterilisation` | Microbiology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `fmt-asphyxia` | Forensic Medicine (FMT) | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `fmt-thanatology` | Forensic Medicine (FMT) | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `fmt-wounds` | Forensic Medicine (FMT) | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `fmt-poisons` | Forensic Medicine (FMT) | — | **unavailable** | 0 | 0 | **none** | not-started |
+| `physiology-cardiac-cycle` | Physiology | yes | anatomy-atlas | 2 | 1 | derived | partial |
+| `physiology-action-potential` | Physiology | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `physiology-renal` | Physiology | yes | anatomy-atlas | 1 | 1 | derived | partial |
+| `physiology-respiratory` | Physiology | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `physiology-gi` | Physiology | — | schematic-diagram | 1 | 0 | derived | partial |
+| `physiology-endocrine` | Physiology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `physiology-neuro` | Physiology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `physiology-blood` | Physiology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `physiology-muscle` | Physiology | — | schematic-diagram | 1 | 0 | derived | partial |
+| `biochem-glycolysis` | Biochemistry | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `biochem-gluconeogenesis` | Biochemistry | yes | schematic-diagram | 2 | 0 | derived | partial |
+| `biochem-fatty-acids` | Biochemistry | — | schematic-diagram | 0 | 0 | derived | partial |
+| `biochem-amino-acids` | Biochemistry | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `biochem-vitamins` | Biochemistry | yes | schematic-diagram | 0 | 1 | derived | partial |
+| `biochem-enzymes` | Biochemistry | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `biochem-dna` | Biochemistry | — | schematic-diagram | 0 | 0 | derived | partial |
+| `biochem-protein` | Biochemistry | — | schematic-diagram | 0 | 0 | derived | partial |
+| `path-cell-injury` | Pathology | yes | schematic-diagram | 2 | 0 | derived | partial |
+| `path-apoptosis` | Pathology | yes | schematic-diagram | 3 | 2 | derived | partial |
+| `path-necrosis` | Pathology | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `path-gangrene` | Pathology | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `path-inflammation` | Pathology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `path-healing` | Pathology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `path-neoplasia` | Pathology | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `path-haematology` | Pathology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `path-cardiovascular` | Pathology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `path-kidney` | Pathology | yes | anatomy-atlas | 0 | 0 | derived | partial |
+| `pharma-kinetics` | Pharmacology | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `pharma-beta-blockers` | Pharmacology | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `pharma-antibiotics` | Pharmacology | yes | schematic-diagram | 2 | 0 | derived | partial |
+| `pharma-nsaids` | Pharmacology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `pharma-antihypertensive` | Pharmacology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `pharma-anaesthetic` | Pharmacology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `pharma-autonomic` | Pharmacology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `pharma-cvs` | Pharmacology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `micro-bacteriology` | Microbiology | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `micro-virology` | Microbiology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `micro-mycology` | Microbiology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `micro-parasitology` | Microbiology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `micro-immunology` | Microbiology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `micro-sterilisation` | Microbiology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `fmt-asphyxia` | Forensic Medicine (FMT) | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `fmt-thanatology` | Forensic Medicine (FMT) | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `fmt-wounds` | Forensic Medicine (FMT) | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `fmt-poisons` | Forensic Medicine (FMT) | — | schematic-diagram | 0 | 0 | derived | partial |
 | `fmt-mcq` | Forensic Medicine (FMT) | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `psm-epidemiology` | Community Medicine (PSM) | yes | **unavailable** | 2 | 1 | **none** | partial |
-| `psm-biostatistics` | Community Medicine (PSM) | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `psm-nutrition` | Community Medicine (PSM) | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `psm-national-programmes` | Community Medicine (PSM) | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `psm-environment` | Community Medicine (PSM) | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `psm-screening` | Community Medicine (PSM) | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `med-aki` | General Medicine | yes | **unavailable** | 2 | 1 | **none** | partial |
-| `med-ckd` | General Medicine | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `med-diabetes` | General Medicine | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `med-cad` | General Medicine | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `med-liver` | General Medicine | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `med-neuro` | General Medicine | — | **unavailable** | 0 | 1 | **none** | partial |
-| `med-infectious` | General Medicine | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `surg-psc` | General Surgery | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `surg-stoma` | General Surgery | yes | **unavailable** | 1 | 0 | **none** | partial |
+| `psm-epidemiology` | Community Medicine (PSM) | yes | schematic-diagram | 2 | 1 | derived | partial |
+| `psm-biostatistics` | Community Medicine (PSM) | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `psm-nutrition` | Community Medicine (PSM) | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `psm-national-programmes` | Community Medicine (PSM) | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `psm-environment` | Community Medicine (PSM) | — | schematic-diagram | 0 | 0 | derived | partial |
+| `psm-screening` | Community Medicine (PSM) | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `med-aki` | General Medicine | yes | anatomy-atlas | 2 | 1 | derived | partial |
+| `med-ckd` | General Medicine | yes | anatomy-atlas | 0 | 0 | derived | partial |
+| `med-diabetes` | General Medicine | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `med-cad` | General Medicine | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `med-liver` | General Medicine | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `med-neuro` | General Medicine | — | schematic-diagram | 0 | 1 | derived | partial |
+| `med-infectious` | General Medicine | — | schematic-diagram | 0 | 0 | derived | partial |
+| `surg-psc` | General Surgery | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `surg-stoma` | General Surgery | yes | schematic-diagram | 1 | 0 | derived | partial |
 | `surg-marathon` | General Surgery | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `surg-hernia` | General Surgery | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `surg-thyroid` | General Surgery | — | **unavailable** | 0 | 1 | **none** | partial |
-| `surg-trauma` | General Surgery | yes | **unavailable** | 0 | 1 | **none** | partial |
-| `obgyn-physiology` | Obstetrics & Gynaecology | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `obgyn-preeclampsia` | Obstetrics & Gynaecology | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `obgyn-labour` | Obstetrics & Gynaecology | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `obgyn-pph` | Obstetrics & Gynaecology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `obgyn-ca-cervix` | Obstetrics & Gynaecology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `obgyn-infertility` | Obstetrics & Gynaecology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `peds-tof` | Pediatrics | yes | procedural-tof | 1 | 1 | derived | partial |
-| `peds-neonatal-resus` | Pediatrics | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `peds-malnutrition` | Pediatrics | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `peds-vaccines` | Pediatrics | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `peds-febrile` | Pediatrics | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `ortho-thoracolumbar` | Orthopaedics | yes | procedural-spine | 1 | 1 | derived | partial |
-| `ortho-hip` | Orthopaedics | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `ortho-spine` | Orthopaedics | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `ortho-shoulder` | Orthopaedics | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `ortho-tumours` | Orthopaedics | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `ophthal-retina` | Ophthalmology | yes | procedural-eye-orbit | 1 | 1 | derived | partial |
-| `ophthal-glaucoma` | Ophthalmology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `ophthal-cataract` | Ophthalmology | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `ophthal-retinal-detach` | Ophthalmology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `ent-instruments` | ENT | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `ent-hearing-loss` | ENT | yes | **unavailable** | 0 | 1 | **none** | partial |
-| `ent-sinusitis` | ENT | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `ent-larynx` | ENT | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `derm-leprosy` | Dermatology | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `derm-scabies` | Dermatology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `derm-sle` | Dermatology | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `derm-psoriasis` | Dermatology | — | **unavailable** | 0 | 1 | **none** | partial |
-| `psych-psychopathology` | Psychiatry | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `psych-perception` | Psychiatry | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `psych-schizophrenia` | Psychiatry | yes | **unavailable** | 0 | 0 | **none** | not-started |
-| `psych-mood` | Psychiatry | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `psych-drugs` | Psychiatry | yes | **unavailable** | 0 | 1 | **none** | partial |
-| `anaes-intro` | Anaesthesia | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `anaes-drugs` | Anaesthesia | yes | **unavailable** | 1 | 1 | **none** | partial |
-| `anaes-regional` | Anaesthesia | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `anaes-monitoring` | Anaesthesia | — | **unavailable** | 0 | 0 | **none** | not-started |
-| `radio-mediastinum` | Radiology | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `radio-breast` | Radiology | yes | **unavailable** | 1 | 0 | **none** | partial |
-| `radio-chest` | Radiology | yes | **unavailable** | 0 | 1 | **none** | partial |
-| `radio-abdomen` | Radiology | — | **unavailable** | 0 | 0 | **none** | not-started |
+| `surg-hernia` | General Surgery | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `surg-thyroid` | General Surgery | — | schematic-diagram | 0 | 1 | derived | partial |
+| `surg-trauma` | General Surgery | yes | schematic-diagram | 0 | 1 | derived | partial |
+| `obgyn-physiology` | Obstetrics & Gynaecology | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `obgyn-preeclampsia` | Obstetrics & Gynaecology | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `obgyn-labour` | Obstetrics & Gynaecology | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `obgyn-pph` | Obstetrics & Gynaecology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `obgyn-ca-cervix` | Obstetrics & Gynaecology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `obgyn-infertility` | Obstetrics & Gynaecology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `peds-tof` | Pediatrics | yes | anatomy-atlas | 1 | 1 | derived | partial |
+| `peds-neonatal-resus` | Pediatrics | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `peds-malnutrition` | Pediatrics | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `peds-vaccines` | Pediatrics | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `peds-febrile` | Pediatrics | — | schematic-diagram | 0 | 0 | derived | partial |
+| `ortho-thoracolumbar` | Orthopaedics | yes | anatomy-atlas | 1 | 1 | derived | partial |
+| `ortho-hip` | Orthopaedics | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `ortho-spine` | Orthopaedics | — | schematic-diagram | 0 | 0 | derived | partial |
+| `ortho-shoulder` | Orthopaedics | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `ortho-tumours` | Orthopaedics | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `ophthal-retina` | Ophthalmology | yes | anatomy-atlas | 1 | 1 | derived | partial |
+| `ophthal-glaucoma` | Ophthalmology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `ophthal-cataract` | Ophthalmology | — | schematic-diagram | 0 | 0 | derived | partial |
+| `ophthal-retinal-detach` | Ophthalmology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `ent-instruments` | ENT | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `ent-hearing-loss` | ENT | yes | schematic-diagram | 0 | 1 | derived | partial |
+| `ent-sinusitis` | ENT | — | schematic-diagram | 0 | 0 | derived | partial |
+| `ent-larynx` | ENT | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `derm-leprosy` | Dermatology | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `derm-scabies` | Dermatology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `derm-sle` | Dermatology | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `derm-psoriasis` | Dermatology | — | schematic-diagram | 0 | 1 | derived | partial |
+| `psych-psychopathology` | Psychiatry | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `psych-perception` | Psychiatry | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `psych-schizophrenia` | Psychiatry | yes | schematic-diagram | 0 | 0 | derived | partial |
+| `psych-mood` | Psychiatry | — | schematic-diagram | 0 | 0 | derived | partial |
+| `psych-drugs` | Psychiatry | yes | schematic-diagram | 0 | 1 | derived | partial |
+| `anaes-intro` | Anaesthesia | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `anaes-drugs` | Anaesthesia | yes | schematic-diagram | 1 | 1 | derived | partial |
+| `anaes-regional` | Anaesthesia | — | schematic-diagram | 0 | 0 | derived | partial |
+| `anaes-monitoring` | Anaesthesia | — | schematic-diagram | 0 | 0 | derived | partial |
+| `radio-mediastinum` | Radiology | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `radio-breast` | Radiology | yes | schematic-diagram | 1 | 0 | derived | partial |
+| `radio-chest` | Radiology | yes | schematic-diagram | 0 | 1 | derived | partial |
+| `radio-abdomen` | Radiology | — | schematic-diagram | 0 | 0 | derived | partial |
 
 - Topics: **116**
-- Partial: **58**
-- Not started: **58**
+- Partial: **115**
+- Not started: **1**
 - Complete: **0**

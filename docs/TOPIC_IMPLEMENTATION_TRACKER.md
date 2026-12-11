@@ -12,18 +12,18 @@ Everything else is a code-and-data status, not a clinical review.
 - Subjects: **19**
 - Topics: **116**
 - Audited: **116**
-- Completed (data + interaction): **108**
+- Completed (data + interaction): **114**
 - Visually verified: **6**
 - Structure labels partial: **0**
-- Simulation only (no structure registry): **6**
+- Simulation only (no structure registry): **0**
 - No visual required (revision bank): **2**
 - Blocked: **0**
-- Remaining: **6**
+- Remaining: **0**
 - Mesh assets: **3** (2 shipped GLB + 1 built reconstruction)
 - Fully labelled models: **3**
 - Registered structures: **88**
-- Diagram specs: **97** (97 topics use one as the primary resource)
-- Procedural simulations: **6**
+- Diagram specs: **97** (98 topics use one as the primary resource)
+- Procedural simulations: **0**
 - Registered clinical image resources: **0**
 - Cartoon placeholders replaced: **3**
 
@@ -43,11 +43,11 @@ Everything else is a code-and-data status, not a clinical review.
 
 ## Per-subject status
 
-### Anatomy (`anatomy`, pre-clinical) — 9/10 completed
+### Anatomy (`anatomy`, pre-clinical) — 10/10 completed
 
 | Topic | Renderer | Structures | Teaching | Status | Verified |
 |---|---|---|---|---|---|
-| `anatomy-skull` Skull Bones & Foramina | procedural-skull-foramina | — | 3 stages, 4 notes | interaction-implemented | no |
+| `anatomy-skull` Skull Bones & Foramina | anatomy-atlas | 2/2 | 3 stages, 4 notes | completed | no |
 | `anatomy-brachial-plexus` Brachial Plexus | schematic-diagram | 14/14 | 4 stages, 14 notes, objectives, quiz | completed | no |
 | `anatomy-heart` Heart — Chambers & Valves | heart-dataset | 18/18 | 3 stages, 4 notes | visually-verified | yes |
 | `anatomy-liver` Liver Anatomy | anatomy-atlas | 2/2 | 3 stages, 2 notes | completed | no |
@@ -58,11 +58,11 @@ Everything else is a code-and-data status, not a clinical review.
 | `anatomy-lung` Lungs & Pleura | anatomy-atlas | 4/4 | 3 stages, 4 notes | completed | no |
 | `anatomy-perineum` Perineum & Pelvis | anatomy-atlas | 4/4 | 3 stages, 4 notes | completed | no |
 
-### Physiology (`physiology`, pre-clinical) — 8/9 completed
+### Physiology (`physiology`, pre-clinical) — 9/9 completed
 
 | Topic | Renderer | Structures | Teaching | Status | Verified |
 |---|---|---|---|---|---|
-| `physiology-cardiac-cycle` Cardiac Cycle | procedural-cardiac-cycle | — | 4 stages, 4 notes | interaction-implemented | yes |
+| `physiology-cardiac-cycle` Cardiac Cycle | anatomy-atlas | 2/2 | 4 stages, 4 notes | visually-verified | yes |
 | `physiology-action-potential` Action Potential | schematic-diagram | 5/5 | 3 stages, 5 notes, objectives, quiz | completed | no |
 | `physiology-renal` Renal Physiology & GFR | anatomy-atlas | 5/5 | 5 stages, 12 notes, objectives, quiz | completed | no |
 | `physiology-respiratory` Respiratory Physiology | schematic-diagram | 7/7 | 3 stages, 7 notes, objectives, quiz | completed | no |
@@ -85,12 +85,12 @@ Everything else is a code-and-data status, not a clinical review.
 | `biochem-dna` DNA Replication & Repair | schematic-diagram | 6/6 | 3 stages, 6 notes, objectives, quiz | completed | no |
 | `biochem-protein` Protein Synthesis & Folding | schematic-diagram | 7/7 | 3 stages, 7 notes, objectives, quiz | completed | no |
 
-### Pathology (`pathology`, para-clinical) — 9/10 completed
+### Pathology (`pathology`, para-clinical) — 10/10 completed
 
 | Topic | Renderer | Structures | Teaching | Status | Verified |
 |---|---|---|---|---|---|
 | `path-cell-injury` Cell Injury & Death | schematic-diagram | 5/5 | 3 stages, 5 notes, objectives, quiz | completed | no |
-| `path-apoptosis` Apoptosis — Intrinsic & Extrinsic Pathways | procedural-apoptosis | — | 3 stages, 3 notes | interaction-implemented | no |
+| `path-apoptosis` Apoptosis — Intrinsic & Extrinsic Pathways | schematic-diagram | — | 3 stages, 3 notes | completed | no |
 | `path-necrosis` Necrosis & Types | schematic-diagram | 5/5 | 3 stages, 5 notes, objectives, quiz | completed | no |
 | `path-gangrene` Gangrene | schematic-diagram | 5/5 | 3 stages, 5 notes, objectives, quiz | completed | no |
 | `path-inflammation` Acute & Chronic Inflammation | schematic-diagram | 7/7 | 3 stages, 7 notes, objectives, quiz | completed | no |
@@ -179,31 +179,31 @@ Everything else is a code-and-data status, not a clinical review.
 | `obgyn-ca-cervix` Carcinoma Cervix | schematic-diagram | 4/4 | 3 stages, 4 notes, objectives, quiz | completed | no |
 | `obgyn-infertility` Infertility | schematic-diagram | 5/5 | 3 stages, 5 notes, objectives, quiz | completed | no |
 
-### Pediatrics (`pediatrics`, clinical) — 4/5 completed
+### Pediatrics (`pediatrics`, clinical) — 5/5 completed
 
 | Topic | Renderer | Structures | Teaching | Status | Verified |
 |---|---|---|---|---|---|
-| `peds-tof` Tetralogy of Fallot | procedural-tof | — | 2 stages, 3 notes | interaction-implemented | no |
+| `peds-tof` Tetralogy of Fallot | anatomy-atlas | 2/2 | 2 stages, 3 notes | completed | no |
 | `peds-neonatal-resus` Neonatal Resuscitation | schematic-diagram | 3/3 | 3 stages, 3 notes, objectives, quiz | completed | no |
 | `peds-malnutrition` Malnutrition — Kwashiorkor & Marasmus | schematic-diagram | 3/3 | 3 stages, 3 notes, objectives, quiz | completed | no |
 | `peds-vaccines` Immunisation Schedule | schematic-diagram | 3/3 | 3 stages, 3 notes, objectives, quiz | completed | no |
 | `peds-febrile` Febrile Seizures | schematic-diagram | 3/3 | 3 stages, 3 notes, objectives, quiz | completed | no |
 
-### Orthopaedics (`ortho`, clinical) — 4/5 completed
+### Orthopaedics (`ortho`, clinical) — 5/5 completed
 
 | Topic | Renderer | Structures | Teaching | Status | Verified |
 |---|---|---|---|---|---|
-| `ortho-thoracolumbar` Thoracolumbar Fracture Classification | procedural-spine | — | 2 stages, 3 notes | interaction-implemented | yes |
+| `ortho-thoracolumbar` Thoracolumbar Fracture Classification | anatomy-atlas | 2/2 | 2 stages, 3 notes | visually-verified | yes |
 | `ortho-hip` Hip — Neck of Femur Fractures | schematic-diagram | 8/8 | 3 stages, 8 notes, objectives, quiz | completed | no |
 | `ortho-spine` Spine Injuries | schematic-diagram | 3/3 | 3 stages, 3 notes, objectives, quiz | completed | no |
 | `ortho-shoulder` Shoulder Dislocation | schematic-diagram | 8/8 | 4 stages, 8 notes, objectives, quiz | completed | no |
 | `ortho-tumours` Bone Tumours | schematic-diagram | 4/4 | 3 stages, 4 notes, objectives, quiz | completed | no |
 
-### Ophthalmology (`ophthalmology`, clinical) — 3/4 completed
+### Ophthalmology (`ophthalmology`, clinical) — 4/4 completed
 
 | Topic | Renderer | Structures | Teaching | Status | Verified |
 |---|---|---|---|---|---|
-| `ophthal-retina` Retina, Optic Nerve & Eye Muscles | procedural-eye-orbit | — | 2 stages, 3 notes | interaction-implemented | no |
+| `ophthal-retina` Retina, Optic Nerve & Eye Muscles | anatomy-atlas | 2/2 | 2 stages, 3 notes | completed | no |
 | `ophthal-glaucoma` Glaucoma | schematic-diagram | 4/4 | 3 stages, 4 notes, objectives, quiz | completed | no |
 | `ophthal-cataract` Cataract | schematic-diagram | 4/4 | 3 stages, 4 notes, objectives, quiz | completed | no |
 | `ophthal-retinal-detach` Retinal Detachment | schematic-diagram | 4/4 | 3 stages, 4 notes, objectives, quiz | completed | no |

@@ -7,6 +7,12 @@ import { SUBJECTS, Phase } from "@pg/shared/data/kb/subjects";
 import type { Subject, Topic } from "@pg/shared/data/kb/subjects";
 import { getVideosForTopic } from "@pg/shared/data/kb/videos";
 import { getPYQsByTopic } from "@pg/shared/data/kb/pyqs";
+import {
+  getQuizScores as readQuizScores,
+  getViewedTopicIds,
+  markTopicStudied,
+  PROGRESS_EVENT,
+} from "@/lib/learning-progress";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -16,20 +22,6 @@ const PHASES: { key: Phase | "all"; label: string }[] = [
   { key: "para-clinical", label: "Para-Clinical" },
   { key: "clinical", label: "Clinical" },
 ];
-
-function getViewedKey(topicId: string) {
-  return `viewed_${topicId}`;
-}
-
-function isTopicViewed(topicId: string): boolean {
-  if (typeof window === "undefined") return false;
-  return localStorage.getItem(getViewedKey(topicId)) === "true";
-}
-
-function markTopicViewed(topicId: string) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(getViewedKey(topicId), "true");
-}
 
 const matchesSearch = (subject: Subject, query: string) =>
   subject.name.toLowerCase().includes(query) ||
@@ -55,19 +47,24 @@ export default function SyllabusRail({ onTopicSelect }: SyllabusRailProps = {}) 
   const [quizScores, setQuizScores] = useState<Record<string, string>>({});
   const [openSubjects, setOpenSubjects] = useState<string[]>([]);
 
-  // Load viewed state and quiz scores from localStorage on mount & topic/quiz changes
+  // Load viewed state and quiz scores from the active student's document.
   useEffect(() => {
-    const viewed = new Set<string>();
-    const scores: Record<string, string> = {};
-    SUBJECTS.forEach((s) =>
-      s.topics.forEach((t) => {
-        if (isTopicViewed(t.id)) viewed.add(t.id);
-        const sc = localStorage.getItem(`quiz_score_${t.id}`);
-        if (sc) scores[t.id] = sc;
-      })
-    );
-    setViewedTopics(viewed);
-    setQuizScores(scores);
+    const refresh = () => {
+      const viewed = new Set(getViewedTopicIds());
+      const scores: Record<string, string> = {};
+      for (const [topicId, score] of Object.entries(readQuizScores())) {
+        scores[topicId] = `${score.correct}/${score.total}`;
+      }
+      setViewedTopics(viewed);
+      setQuizScores(scores);
+    };
+    refresh();
+    window.addEventListener(PROGRESS_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(PROGRESS_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, [selectedTopic, mcqTopicId]);
 
   const handleTopicClick = useCallback(
@@ -79,8 +76,8 @@ export default function SyllabusRail({ onTopicSelect }: SyllabusRailProps = {}) 
       const videos = getVideosForTopic(topic.id);
       setSelectedVideo(videos.length > 0 ? videos[0] : null);
 
-      // Mark as viewed
-      markTopicViewed(topic.id);
+      // Mark as viewed and remember it in the student's recent list.
+      markTopicStudied(topic.id, subject.id);
       setViewedTopics((prev) => new Set(prev).add(topic.id));
 
       // On phone/tablet, auto-switch to center stage

@@ -17,7 +17,7 @@ knowledge base, and no import reaching outside this folder.
 ## Layout
 
 ```
-app/                 routes: /, /study, /dashboard, /exam, /pyq, /revision, /viva, /library
+app/                 routes: /, /login, /pricing, /study, /dashboard, /exam, /pyq, /revision, /viva, /library
 components/          study workspace, anatomy (3D), MCQ, notes, whiteboard, layout
 lib/                 store, progress, revision scheduler, spotter, coverage engine
 shared/data/kb/      syllabus, videos, PYQs, diagrams, visualisation registry
@@ -61,8 +61,10 @@ gracefully in the UI.
 | Route | Purpose |
 | --- | --- |
 | `/` | Redirects to `/dashboard` |
+| `/login` | Student sign in, create account, or continue as guest |
+| `/pricing` | One-time ₹4,999 plan; Razorpay checkout and receipt |
 | `/study` | 3-zone workspace: syllabus rail, lecture player, notes/whiteboard panel |
-| `/dashboard` | Progress, quiz scores, study history |
+| `/dashboard` | Progress, quiz scores, study history, recently studied topics |
 | `/exam` | Timed mock test |
 | `/pyq` | Past-year question bank with filters |
 | `/revision` | Spaced-repetition deck |
@@ -105,6 +107,19 @@ Both halves run independently; see [`docs/RUNNING-SERVICES-SEPARATELY.md`](docs/
 4. Deploy after the backend is live.
 
 Full walkthrough: [`docs/DEPLOYMENT-VERCEL-RENDER.md`](docs/DEPLOYMENT-VERCEL-RENDER.md).
+
+## Deployment (Netlify)
+
+The repository root holds `netlify.toml`. It sets `base = "frontend"`, runs `npm run build`
+and publishes `.next`. Netlify detects Next.js and adds the server, image and edge
+functions itself.
+
+1. Import the repository in Netlify. Keep the build settings from `netlify.toml`.
+2. Add `BACKEND_URL` (API origin, no trailing slash) and `NEXT_PUBLIC_APP_URL`
+   (Netlify site origin) for Production and Deploy Previews.
+3. Deploy after the backend is live, then check `/api/health`.
+
+`BACKEND_URL` is read at build time: change it and redeploy to take effect.
 
 ## Performance notes
 

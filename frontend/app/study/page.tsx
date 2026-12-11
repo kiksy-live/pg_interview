@@ -11,6 +11,7 @@ import VideoList from "@/components/study/VideoList";
 import TopicCard from "@/components/study/TopicCard";
 import ActionBar from "@/components/study/ActionBar";
 import { useAppStore } from "@/lib/store";
+import { markTopicStudied } from "@/lib/learning-progress";
 import { SUBJECTS } from "@pg/shared/data/kb/subjects";
 import { getVideosForTopic } from "@pg/shared/data/kb/videos";
 import { cn } from "@/lib/utils";
@@ -111,6 +112,13 @@ export default function StudyPage() {
   useEffect(() => {
     if (mcqTopicId || vivaTopicId) setMobileTab("center");
   }, [mcqTopicId, vivaTopicId]);
+
+  // Remember the topic in the active student's recent list, including when it
+  // was opened from search, a dashboard card or a deep link.
+  useEffect(() => {
+    if (!_hasHydrated || !selectedTopic) return;
+    markTopicStudied(selectedTopic.id, selectedSubject?.id);
+  }, [_hasHydrated, selectedTopic, selectedSubject]);
 
   const handleTimestampPin = (ts: string) => {
     if (!selectedTopic) return;

@@ -109,6 +109,28 @@ model ImportantPoint {
   createdAt DateTime @default(now())
 }
 
+// ── Student accounts ────────────────────────────────────────
+// The API uses this table when DATABASE_URL is set (AUTH_STORE=auto). The
+// progress document is the same compact JSON the browser keeps locally, so a
+// login on another device restores viewed topics, scores and the study list.
+
+model Student {
+  id                String    @id
+  name              String
+  email             String    @unique
+  passwordHash      String
+  // Incremented on logout so every token issued before it stops working.
+  tokenVersion      Int       @default(0)
+  progress          Json?
+  progressUpdatedAt DateTime?
+  // One-time paid plan: { plan, purchasedAt, amountPaise, currency, provider, reference }
+  access            Json?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([email])
+}
+
 model LlmCache {
   id        String   @id
   cacheKey  String   @unique
@@ -200,4 +222,88 @@ model ClinicalReview {
 
   @@index([assetId])
   @@index([status])
+}
+
+// ── AI Live Tutor ───────────────────────────────────────────
+// A lesson is the teaching unit: one topic, one language, one step position.
+// The browser keeps the authoritative copy (no accounts yet); these tables
+// mirror it for deployments that have DATABASE_URL, and let a lesson be
+// reopened from another device once accounts exist.
+
+model TutorSession {
+  id          String   @id
+  // Capability token, not a user id: the app has no accounts yet.
+  ownerToken  String
+  subjectId   String
+  topicId     String
+  language    String   @default("en") // en | te
+  style       String   @default("concept")
+  status      String   @default("active") // active | completed | abandoned
+  stepIndex   Int      @default(0)
+  totalSteps  Int      @default(0)
+  // False when Telugu narration could not be generated for this session.
+  narrationTranslated Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  transcript  TutorTranscriptLine[]
+  events      TutorWhiteboardEvent[]
+  notes       TutorNote[]
+  feedback    TutorFeedback[]
+
+  @@index([topicId])
+  @@index([status])
+  @@index([updatedAt])
+}
+
+model TutorTranscriptLine {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   TutorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String // tutor | student | system
+  text      String
+  stepId    String?
+  at        DateTime     @default(now())
+
+  @@index([sessionId])
+}
+
+model TutorWhiteboardEvent {
+  // eventId is client-generated and stable, so a reconnect cannot duplicate.
+  eventId   String   @id
+  sessionId String
+  session   TutorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sequence  Int
+  stepId    String
+  type      String
+  // Validated board payload (coordinates, text, ids). Never HTML.
+  payload   Json
+  at        DateTime @default(now())
+
+  @@unique([sessionId, sequence])
+  @@index([sessionId])
+}
+
+model TutorNote {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   TutorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  title     String
+  // Generated blocks, in teaching order, plus the student's own additions.
+  blocks    Json
+  personal  String       @default("")
+  updatedAt DateTime     @updatedAt
+
+  @@index([sessionId])
+}
+
+model TutorFeedback {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   TutorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  rating    Int // 1-5
+  comment   String?
+  createdAt DateTime     @default(now())
+
+  @@index([sessionId])
 }

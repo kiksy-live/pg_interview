@@ -10,80 +10,36 @@ import { SUBJECTS } from "@pg/shared/data/kb/subjects";
 import { PYQ_BANK } from "@pg/shared/data/kb/pyqs";
 import { getVideosForTopic } from "@pg/shared/data/kb/videos";
 import { resolveVisualization } from "@pg/shared/data/kb/visualizations";
-import { buildDeck, dueCount, loadProgress } from "@/lib/revision";
+import { buildDeck, dueCount, loadProgress as loadRevisionProgress } from "@/lib/revision";
+import {
+  getExamAttempts as readExamAttempts,
+  getLearningHistory as readLearningHistory,
+  getQuizScores as readQuizScores,
+  getViewedTopicIds as readViewedTopicIds,
+  type ExamAttempt,
+  type LearningEvent,
+  type ProgressScore,
+} from "@/lib/learning-progress";
 
-export interface QuizScore {
-  correct: number;
-  total: number;
-}
-
-export interface AttemptSubjectScore {
-  id: string;
-  correct: number;
-  total: number;
-}
-
-export interface ExamAttemptSummary {
-  id: string;
-  at: number;
-  label: string;
-  count: number;
-  score: number;
-  max: number;
-  correct: number;
-  wrong: number;
-  unanswered: number;
-  seconds: number;
-  subjects?: AttemptSubjectScore[];
-}
+export type QuizScore = ProgressScore;
+export type ExamAttemptSummary = ExamAttempt;
+export type { LearningEvent };
 
 export function getViewedTopicIds(): Set<string> {
-  const viewed = new Set<string>();
-  if (typeof window === "undefined") return viewed;
-  for (const subject of SUBJECTS) {
-    for (const topic of subject.topics) {
-      try {
-        if (window.localStorage.getItem(`viewed_${topic.id}`) === "true") {
-          viewed.add(topic.id);
-        }
-      } catch {
-        return viewed;
-      }
-    }
-  }
-  return viewed;
+  return new Set(readViewedTopicIds());
 }
 
 export function getQuizScores(): Record<string, QuizScore> {
-  const scores: Record<string, QuizScore> = {};
-  if (typeof window === "undefined") return scores;
-  for (const subject of SUBJECTS) {
-    for (const topic of subject.topics) {
-      try {
-        const raw = window.localStorage.getItem(`quiz_score_${topic.id}`);
-        if (!raw) continue;
-        const [correct, total] = raw.split("/").map(Number);
-        if (Number.isFinite(correct) && Number.isFinite(total) && total > 0) {
-          scores[topic.id] = { correct, total };
-        }
-      } catch {
-        return scores;
-      }
-    }
-  }
-  return scores;
+  return readQuizScores();
 }
 
 export function getExamAttempts(): ExamAttemptSummary[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem("exam_attempts_v1");
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as ExamAttemptSummary[]) : [];
-  } catch {
-    return [];
-  }
+  return readExamAttempts();
+}
+
+/** Most recent first; used by the dashboard's "recently studied" list. */
+export function getLearningHistory(): LearningEvent[] {
+  return readLearningHistory();
 }
 
 export interface SyllabusStats {
@@ -154,7 +110,7 @@ export function getSyllabusStats(): SyllabusStats {
 
 export function getDueRevisionCount(): number {
   const deck = buildDeck();
-  return dueCount(deck, loadProgress());
+  return dueCount(deck, loadRevisionProgress());
 }
 
 export interface WeakTopic {

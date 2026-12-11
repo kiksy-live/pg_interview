@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import MobileNav from "@/components/layout/MobileNav";
+import AppShell from "@/components/layout/AppShell";
+import { AuthProvider } from "@/lib/auth";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -29,12 +30,11 @@ export default function RootLayout({
       </head>
       <body className="h-[100dvh] w-full bg-background overflow-hidden">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <div className="flex flex-col h-[100dvh] w-full overflow-hidden">
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              {children}
+          <AuthProvider>
+            <div className="flex flex-col h-[100dvh] w-full overflow-hidden">
+              <AppShell>{children}</AppShell>
             </div>
-            <MobileNav />
-          </div>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

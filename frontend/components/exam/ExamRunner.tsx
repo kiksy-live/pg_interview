@@ -31,6 +31,7 @@ import {
   type ProvenanceCounts,
 } from "@pg/shared/data/kb/examPatterns";
 import { QuestionCard } from "@/components/mcq/QuestionCard";
+import { getExamAttempts, recordExamAttempt } from "@/lib/learning-progress";
 import { cn } from "@/lib/utils";
 
 interface AttemptRecord {
@@ -64,7 +65,6 @@ const MODES: { id: RunnerMode; title: string; hint: string }[] = [
   { id: "topic", title: "Topic-wise practice", hint: "One topic, labelled practice" },
 ];
 
-const ATTEMPTS_KEY = "exam_attempts_v1";
 const COUNT_CHOICES = [5, 10, 20, 30];
 const NEGATIVE_CHOICES = [0, 0.25, 0.33, 1];
 
@@ -174,16 +174,7 @@ export default function ExamRunner() {
   }, [subjectId, topicId]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(ATTEMPTS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AttemptRecord[];
-        if (Array.isArray(parsed)) setAttempts(parsed.slice(0, 10));
-      }
-    } catch {
-      // Corrupt history is treated as absent; it must not block a new test.
-      setAttempts([]);
-    }
+    setAttempts(getExamAttempts().slice(0, 10));
   }, []);
 
   // ── Timer ─────────────────────────────────────────────────
@@ -237,15 +228,8 @@ export default function ExamRunner() {
       subjects: [...bySubject.entries()].map(([id, row]) => ({ id, ...row })),
     };
     setLastAttempt(attempt);
-    setAttempts((prev) => {
-      const next = [attempt, ...prev].slice(0, 10);
-      try {
-        localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(next));
-      } catch {
-        // Storage full/blocked: the result still renders for this session.
-      }
-      return next;
-    });
+    recordExamAttempt(attempt);
+    setAttempts((prev) => [attempt, ...prev].slice(0, 10));
     setPhase("result");
     setConfirming(false);
   }, [answers, examMeta, questions, startedAt, summary]);

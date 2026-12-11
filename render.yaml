@@ -45,6 +45,49 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      # Signs student session tokens. Render generates it once and keeps it,
+      # so redeploys do not sign everyone out.
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: AUTH_STORE
+        value: auto
+      # One-time paid access. Keys are prompted in the dashboard; without them
+      # PAYMENTS_MODE=auto leaves the app free instead of locking anyone out.
+      - key: PAYMENTS_MODE
+        value: auto
+      - key: PAYMENTS_REQUIRED
+        value: "true"
+      - key: PAYMENT_PRICE_INR
+        value: "4999"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      # Manual collection: the admin marks a student Paid in this sheet.
+      - key: GOOGLE_SHEET_ID
+        value: 1auQQCIM9nbOWfRrrN-Gv6l9sSLc9rciC53iYxYsIDE8
+      - key: GOOGLE_SHEET_TAB
+        sync: false
+      - key: GOOGLE_SHEET_CACHE_SECONDS
+        value: "300"
+      # Hourly background check: the server grants access without waiting for
+      # the student to open the app. 0 turns the timer off.
+      - key: SHEET_SYNC_INTERVAL_MINUTES
+        value: "60"
+      - key: SHEET_SYNC_STARTUP_DELAY_SECONDS
+        value: "30"
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: SHEET_ADMIN_SECRET
+        generateValue: true
+      - key: PAYTM_PAYMENT_LINK
+        sync: false
+      - key: PAYTM_UPI_ID
+        sync: false
+      - key: PAYMENT_SUPPORT_CONTACT
+        sync: false
       # Only needed when a browser calls this API directly (custom domain or a
       # Vercel preview). The production Vercel proxy is same-origin, so it needs
       # no CORS entry. Comma-separated origins; wildcards are rejected.

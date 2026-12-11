@@ -6,6 +6,7 @@ import { PYQ_BANK, getPYQsByTopic, type ExamType } from "@pg/shared/data/kb/pyqs
 import { getTopicById } from "@pg/shared/data/kb/subjects";
 import { QuestionCard } from "@/components/mcq/QuestionCard";
 import { DiagnosticBreakdown } from "@/components/mcq/DiagnosticBreakdown";
+import { recordQuizScore } from "@/lib/learning-progress";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -64,15 +65,12 @@ export function MCQRunner({ topicId, onClose }: MCQRunnerProps) {
   };
 
   const handleSubmit = () => {
-    // Persist latest quiz score to localStorage for SyllabusRail score pill
-    if (typeof window !== "undefined" && filteredQuestions.length > 0) {
+    // Persist the score for the syllabus score pill and the student account.
+    if (filteredQuestions.length > 0) {
       const correct = filteredQuestions.filter(
         (q) => answers[q.id] === q.correctOptionId
       ).length;
-      localStorage.setItem(
-        `quiz_score_${topicId}`,
-        `${correct}/${filteredQuestions.length}`
-      );
+      recordQuizScore(topicId, correct, filteredQuestions.length);
     }
     setPhase("review");
   };

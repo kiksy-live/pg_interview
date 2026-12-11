@@ -214,17 +214,23 @@ const FEATURES = [
   {
     name: "Dashboard",
     present: exists("frontend/app/dashboard"),
-    detail: "No student dashboard route",
+    detail: "`/dashboard`: progress, weak topics, mock tests and recently studied topics",
   },
   {
     name: "Accounts / authentication",
-    present: hasFile("backend/prisma", /schema\.prisma$/),
-    detail: "Prisma schema exists but no auth routes or session handling",
+    present:
+      exists("frontend/app/login/page.tsx") &&
+      exists("backend/src/routes/auth.ts"),
+    detail:
+      "Student register/sign-in, scrypt password hashes, HMAC sessions, guest mode",
   },
   {
     name: "Progress tracking",
-    present: hasFile("frontend/components/layout", /SyllabusRail\.tsx$/),
-    detail: "Viewed topics and quiz scores in localStorage only; no server sync",
+    present:
+      exists("frontend/lib/learning-progress.ts") &&
+      exists("backend/src/auth/progress.ts"),
+    detail:
+      "Per-student viewed topics, quiz scores, mock tests and study history; synced to the API when signed in",
   },
   {
     name: "Spaced repetition / flashcards",
@@ -257,9 +263,16 @@ const FEATURES = [
     detail: "Topic descriptions and viva via Gemini when a key is set; no chat tutor",
   },
   {
+    name: "Live tutor (handwritten board + voice)",
+    present: exists("frontend/app/tutor/lesson/page.tsx") && exists("backend/src/routes/tutor.ts"),
+    detail:
+      "`/tutor/lesson`: scripted handwritten board, doubts and browser voice; `/tutor/classic` keeps notes, transcript and quiz",
+  },
+  {
     name: "Automated audits",
     present: true,
-    detail: "`audit:coverage` (visualization) + this platform audit",
+    detail:
+      "`audit:coverage`, `audit:platform`, `audit:tracker`, `audit:anatomy`, `audit:pyq`, `audit:syllabus`",
   },
 ];
 

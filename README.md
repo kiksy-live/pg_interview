@@ -15,6 +15,10 @@ Each folder is self-contained: its own `package.json` and lockfile, its own copy
 knowledge base, and no import that reaches outside the folder. Point either platform at its
 folder and it builds on its own.
 
+Netlify is supported for the UI as well: [`docs/DEPLOY_NETLIFY.md`](docs/DEPLOY_NETLIFY.md)
+explains the Git/CLI build (the app is server-rendered, so a plain zip upload will not work)
+and the `BACKEND_URL` setting. The API still runs on Render.
+
 ```bash
 # 1. API — http://127.0.0.1:4000
 cd backend && npm ci && cp .env.example .env.local && npm run dev
@@ -36,6 +40,12 @@ production mode, troubleshooting: [`frontend/docs/RUNNING-SERVICES-SEPARATELY.md
 
 ## Features
 
+- **Student accounts** — register/sign in at `/login`, guest mode, and saved topics, quiz
+  scores, mock tests and revision schedule that follow the account. See
+  [`docs/STUDENT_ACCOUNTS.md`](docs/STUDENT_ACCOUNTS.md).
+- **Paid full access** — one-time ₹4,999 plan at `/pricing`, via Razorpay checkout or
+  manual Paytm/UPI verified from a Google Sheet; every feature opens only for an
+  account with an active plan. See [`docs/PAYMENTS.md`](docs/PAYMENTS.md).
 - **3-zone study workspace** — syllabus rail, lecture player with topic descriptions, and a
   dual-mode right panel (whiteboard + notes).
 - **19-subject taxonomy** — pre-clinical, para-clinical and clinical phases.
@@ -55,6 +65,8 @@ production mode, troubleshooting: [`frontend/docs/RUNNING-SERVICES-SEPARATELY.md
 | State | Zustand (localStorage-persisted) |
 | 3D | three.js 0.187, React Three Fiber 9, drei 10 |
 | API | Express 4 on Node, bundled with esbuild |
+| Auth | scrypt password hashes, HMAC session tokens; JSON store or Postgres |
+| Payments | Razorpay Checkout + server-side signature/payment verification |
 | AI | Google Gemini (descriptions, MCQ explain, viva) |
 | Data | Typed TS knowledge base; PostgreSQL via Prisma is optional |
 
@@ -63,6 +75,8 @@ production mode, troubleshooting: [`frontend/docs/RUNNING-SERVICES-SEPARATELY.md
 | Route | Purpose |
 | --- | --- |
 | `/` | Redirects to `/dashboard` |
+| `/login` | Student sign in / create account / guest entry |
+| `/pricing` | One-time ₹4,999 plan and Razorpay checkout |
 | `/dashboard` | Progress, scores and study history |
 | `/study` | Main study workspace |
 | `/pyq` | Past-year question bank |
@@ -136,6 +150,22 @@ Templates: `frontend/.env.example`, `backend/.env.example`. Real values belong i
 | --- | --- | --- |
 | Back end | Render | New → Blueprint, reads `render.yaml` at the repository root (`rootDir: backend`) |
 | Front end | Vercel | Import the repo, **Root Directory = `frontend`**, add `BACKEND_URL` |
+| Front end | Netlify | Import the repo; `netlify.toml` at the root sets `base = "frontend"` and the Next.js build. Add `BACKEND_URL` and `NEXT_PUBLIC_APP_URL`. |
+
+### Netlify (front end)
+
+1. Deploy the API first (Render, above) and copy its origin.
+2. In Netlify: **Add new site → Import an existing project**, pick this repo.
+   Build settings come from `netlify.toml`, so do not fill them in by hand.
+3. Add environment variables: `BACKEND_URL` (API origin, no trailing slash) and
+   `NEXT_PUBLIC_APP_URL` (the Netlify site origin). Set both for **Production** and
+   **Deploy Previews**.
+4. Deploy. Netlify detects Next.js and creates the server function, the image function
+   and the edge middleware on its own. Do not pin the Next.js adapter version.
+5. Check `/api/health` (proxied to the API), `/study` and `/library/heart-dataset`.
+
+`BACKEND_URL` is compiled in at build time, so change it with a new deploy, not a restart.
+Without it the pages still render, but every `/api/*` call returns 404.
 
 Deploy Render first, then Vercel, so the proxy target already exists when the UI build
 compiles `BACKEND_URL` into `.next`.

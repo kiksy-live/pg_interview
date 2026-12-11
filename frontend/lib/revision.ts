@@ -10,6 +10,7 @@
 
 import { PYQ_BANK } from "@pg/shared/data/kb/pyqs";
 import { getSubjectById, getTopicById } from "@pg/shared/data/kb/subjects";
+import { getRevisionState, setRevisionState } from "@/lib/learning-progress";
 
 export type Rating = "again" | "hard" | "good" | "easy";
 
@@ -68,41 +69,13 @@ export function buildDeck(): RevisionCard[] {
 }
 
 export function loadProgress(): Record<string, CardProgress> {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(REVISION_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as Record<string, Partial<CardProgress>>;
-    if (!parsed || typeof parsed !== "object") return {};
-    const clean: Record<string, CardProgress> = {};
-    for (const [key, value] of Object.entries(parsed)) {
-      if (!value || typeof value !== "object") continue;
-      const base = newCardProgress();
-      clean[key] = {
-        due: Number.isFinite(value.due) ? Number(value.due) : base.due,
-        intervalDays: Number.isFinite(value.intervalDays)
-          ? Number(value.intervalDays)
-          : base.intervalDays,
-        ease: Number.isFinite(value.ease) ? Number(value.ease) : base.ease,
-        reps: Number.isFinite(value.reps) ? Number(value.reps) : base.reps,
-        lapses: Number.isFinite(value.lapses) ? Number(value.lapses) : base.lapses,
-        last: Number.isFinite(value.last) ? Number(value.last) : base.last,
-      };
-    }
-    return clean;
-  } catch {
-    // Corrupt state must not block revision; treat cards as new.
-    return {};
-  }
+  // The scheduler lives inside the per-student progress document now, so it
+  // follows the signed-in account instead of leaking between students.
+  return getRevisionState() as Record<string, CardProgress>;
 }
 
 export function saveProgress(progress: Record<string, CardProgress>) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(REVISION_KEY, JSON.stringify(progress));
-  } catch {
-    // Storage blocked/full: scheduling still works for this session.
-  }
+  setRevisionState(progress);
 }
 
 export function rateCard(

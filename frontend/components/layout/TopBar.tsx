@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -9,6 +9,7 @@ import {
   Moon,
   PanelLeft,
   ChevronRight,
+  ChevronDown,
   Search,
   Maximize2,
   Minimize2,
@@ -16,14 +17,20 @@ import {
   Box,
   Library,
   X,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  BadgeCheck,
+  CreditCard,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAppStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import { SUBJECTS } from "@pg/shared/data/kb/subjects";
 import { getVideosForTopic, type VideoLink } from "@pg/shared/data/kb/videos";
 import { cn } from "@/lib/utils";
 
-export type NavKey = "study" | "pyq" | "viva" | "exam" | "revision";
+export type NavKey = "study" | "pyq" | "viva" | "exam" | "revision" | "tutor";
 
 const MODES: { key: NavKey; label: string; shortLabel: string; href: string }[] = [
   { key: "study", label: "Study Workspace", shortLabel: "Study", href: "/study" },
@@ -31,6 +38,7 @@ const MODES: { key: NavKey; label: string; shortLabel: string; href: string }[] 
   { key: "viva", label: "Viva Interview", shortLabel: "Viva", href: "/viva" },
   { key: "exam", label: "Mock Test", shortLabel: "Test", href: "/exam" },
   { key: "revision", label: "Revision", shortLabel: "Revise", href: "/revision" },
+  { key: "tutor", label: "AI Live Tutor", shortLabel: "Tutor", href: "/tutor" },
 ];
 
 export default function TopBar() {
@@ -50,18 +58,51 @@ export default function TopBar() {
     focusMode,
     toggleFocusMode,
   } = useAppStore();
+  const { student, status, paymentRequired, signOut } = useAuth();
 
   const [mounted, setMounted] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [ragVideos, setRagVideos] = useState<VideoLink[]>([]);
   const [searchingVideos, setSearchingVideos] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
 
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [accountOpen]);
+
+  const firstName = student?.name.trim().split(/\s+/)[0] ?? "";
+  const initials =
+    student?.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0] ?? "")
+      .join("")
+      .toUpperCase() ?? "";
+
   const activeNav: NavKey | null = pathname.startsWith("/dashboard")
     ? null
-    : pathname.startsWith("/pyq")
+    : pathname.startsWith("/tutor")
+      ? "tutor"
+      : pathname.startsWith("/pyq")
       ? "pyq"
       : pathname.startsWith("/viva")
       ? "viva"
@@ -203,6 +244,117 @@ export default function TopBar() {
           >
             <Library className="h-4 w-4" />
           </Link>
+
+          {/* Student account */}
+          <div ref={accountRef} className="relative">
+            {status === "authenticated" && student ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen((open) => !open)}
+                  className="inline-flex items-center gap-1.5 h-8 rounded-md border border-border bg-card pl-0.5 pr-1 md:pr-2 hover:bg-muted transition-colors"
+                  aria-haspopup="menu"
+                  aria-expanded={accountOpen}
+                  title={`Signed in as ${student.email}`}
+                >
+                  <span className="h-6 w-6 rounded-full bg-[#1D4ED8] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                    {initials || "S"}
+                  </span>
+                  <span className="hidden md:inline max-w-[92px] truncate text-xs font-semibold text-foreground">
+                    {firstName}
+                  </span>
+                  <ChevronDown className="hidden md:block h-3 w-3 text-muted-foreground shrink-0" />
+                </button>
+
+                {accountOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-10 z-50 w-60 rounded-xl border border-border bg-card shadow-xl p-1.5"
+                  >
+                    <div className="px-2.5 py-2">
+                      <p className="text-xs font-semibold text-foreground truncate">
+                        {student.name}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {student.email}
+                      </p>
+                      <p
+                        className={cn(
+                          "mt-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider",
+                          student.access.active
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                            : paymentRequired
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                              : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        <BadgeCheck className="h-2.5 w-2.5" />
+                        {student.access.active
+                          ? "Full access"
+                          : paymentRequired
+                            ? "Plan not active"
+                            : "Free access"}
+                      </p>
+                    </div>
+                    <div className="h-px bg-border my-1" />
+                    <Link
+                      href="/dashboard"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                    >
+                      <LayoutDashboard className="h-3.5 w-3.5 text-muted-foreground" />
+                      My learning
+                    </Link>
+                    {paymentRequired && !student.access.active && (
+                      <Link
+                        href="/pricing"
+                        role="menuitem"
+                        onClick={() => setAccountOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#1D4ED8] hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
+                      >
+                        <CreditCard className="h-3.5 w-3.5" />
+                        Unlock full access
+                      </Link>
+                    )}
+                    {student.access.active && (
+                      <Link
+                        href="/pricing"
+                        role="menuitem"
+                        onClick={() => setAccountOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                      >
+                        <CreditCard className="h-3.5 w-3.5 text-muted-foreground" />
+                        Plan & receipt
+                      </Link>
+                    )}
+                    <div className="h-px bg-border my-1" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        void signOut();
+                      }}
+                      className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : status === "guest" ? (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 h-8 rounded-md border border-border bg-card px-2 hover:bg-muted transition-colors text-xs font-semibold text-foreground"
+                title="Sign in to sync your progress"
+              >
+                <LogIn className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                <span className="hidden sm:inline">Sign in</span>
+              </Link>
+            ) : null}
+          </div>
 
           <button
             onClick={toggleFocusMode}

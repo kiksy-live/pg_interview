@@ -13,7 +13,8 @@
  */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -70,9 +71,22 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+// Accounts created during this run go to a throwaway file, never the developer's
+// local student store.
+const AUTH_STORE_PATH = join(tmpdir(), `pg-smoke-students-${process.pid}.json`);
+
 const api = spawn(process.execPath, [join("dist", "server.js")], {
   cwd: API_DIR,
-  env: { ...process.env, PORT: String(API_PORT) },
+  env: {
+    ...process.env,
+    PORT: String(API_PORT),
+    AUTH_STORE: "file",
+    AUTH_STORE_PATH,
+    AUTH_SECRET: "smoke-test-secret-not-used-in-production",
+    // Deterministic: the paywall stays off for the smoke run even if the
+    // developer's shell has Razorpay keys exported.
+    PAYMENTS_MODE: "disabled",
+  },
   stdio: ["ignore", "pipe", "pipe"],
 });
 capture(api, "api");
@@ -136,6 +150,36 @@ try {
     assert.ok(html.includes("select"), "Missing subject/topic selectors");
   });
 
+  await test("GET /login renders sign-in, account creation and guest entry", async () => {
+    const res = await fetch(`${WEB_URL}/login`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.ok(html.includes("Welcome back"), "Missing sign-in heading");
+    assert.ok(html.includes("Create account"), "Missing account-creation tab");
+    assert.ok(html.includes("Continue as guest"), "Missing guest entry");
+    assert.ok(html.includes('href="/dashboard"'), "Missing dashboard link");
+  });
+
+  await test("GET /pricing renders the one-time plan and checkout panel", async () => {
+    const res = await fetch(`${WEB_URL}/pricing`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.ok(html.includes("One payment"), "Missing one-payment promise");
+    assert.ok(html.includes("Lifetime plan"), "Missing plan name");
+    assert.ok(html.includes("Secure checkout by Razorpay"), "Missing checkout disclosure");
+    assert.ok(html.includes("mock") || html.includes("Mock"), "Missing mock-test benefit");
+  });
+
+  await test("GET /api/payments/config reports the paywall state without secrets", async () => {
+    const res = await fetch(`${API_URL}/api/payments/config`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.mode, "disabled");
+    assert.equal(body.required, false);
+    assert.equal(body.keyId, null);
+    assert.equal(JSON.stringify(body).includes("secret"), false);
+  });
+
   await test("GET /icon.svg serves app icon (no favicon 404)", async () => {
     const res = await fetch(`${WEB_URL}/icon.svg`);
     assert.equal(res.status, 200);
@@ -150,6 +194,16 @@ try {
     assert.ok(html.includes("404") || html.includes("Study Workspace"));
   });
 
+  await test("GET /tutor renders AI Live Tutor setup with the real syllabus", async () => {
+    const res = await fetch(`${WEB_URL}/tutor`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.ok(html.includes("AI Live Tutor"), "tutor heading missing");
+    assert.ok(html.includes("Start live lesson"), "start control missing");
+    assert.ok(html.includes("Anatomy"), "subjects not rendered");
+    assert.ok(html.includes("Telugu"), "language selector missing");
+  });
+
   await test("GET /library renders coverage dashboard and licence register", async () => {
     const res = await fetch(`${WEB_URL}/library`);
     assert.equal(res.status, 200);
@@ -157,6 +211,13 @@ try {
     assert.ok(html.includes("Visual library"), "coverage dashboard heading missing");
     assert.ok(html.includes("494"), "curriculum topic total missing");
     assert.ok(html.includes("CC-BY-SA-4.0"), "licence register entry missing");
+  });
+
+  await test("GET /tutor/lesson without a session link explains what is missing", async () => {
+    const res = await fetch(`${WEB_URL}/tutor/lesson`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.ok(/This lesson link is incomplete|Preparing the classroom/.test(html));
   });
 
   await test("GET /library/heart-dataset renders segmented dataset review page", async () => {
@@ -374,9 +435,62 @@ try {
     assert.equal(data.error, "Not found");
   });
 
+  await test("student account saves progress and logout invalidates the token", async () => {
+    const email = `smoke-${Date.now()}@example.test`;
+    const reg = await fetch(`${API_URL}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Smoke Student", email, password: "correct-horse-9" }),
+    });
+    assert.equal(reg.status, 201);
+    const { token } = await reg.json();
+    assert.ok(token, "register returned no token");
+
+    const auth = { Authorization: `Bearer ${token}` };
+    const saved = await fetch(`${API_URL}/api/me/progress`, {
+      method: "PUT",
+      headers: { ...auth, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        progress: {
+          viewed: ["physiology-cardiac-cycle", "not-a-real-topic"],
+          scores: { "physiology-cardiac-cycle": { correct: 3, total: 4 } },
+          history: [
+            {
+              topicId: "physiology-cardiac-cycle",
+              subjectId: "physiology",
+              at: Date.now(),
+              opens: 1,
+            },
+          ],
+        },
+      }),
+    });
+    assert.equal(saved.status, 200);
+    const savedBody = await saved.json();
+    assert.deepEqual(savedBody.progress.viewed, ["physiology-cardiac-cycle"]);
+    assert.deepEqual(savedBody.progress.scores["physiology-cardiac-cycle"], {
+      correct: 3,
+      total: 4,
+    });
+
+    const restored = await fetch(`${API_URL}/api/me/progress`, { headers: auth });
+    assert.equal(restored.status, 200);
+    const restoredBody = await restored.json();
+    assert.equal(restoredBody.progress.history.length, 1);
+
+    const out = await fetch(`${API_URL}/api/auth/logout`, {
+      method: "POST",
+      headers: auth,
+    });
+    assert.equal(out.status, 200);
+    const after = await fetch(`${API_URL}/api/me/progress`, { headers: auth });
+    assert.equal(after.status, 401, "token still works after logout");
+  });
+
   console.log(`\nSUMMARY: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exitCode = 1;
 } finally {
   web.kill();
   api.kill();
+  rmSync(AUTH_STORE_PATH, { force: true });
 }

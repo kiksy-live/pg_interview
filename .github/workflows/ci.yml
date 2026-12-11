@@ -1,0 +1,66 @@
+name: CI
+
+# Build and verify both halves of the app on every push and pull request.
+# No model key is provided on purpose: the suite asserts that an unconfigured
+# deployment degrades to the saved lesson instead of failing.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Node 24 runs the .ts knowledge-base audits without a flag.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Typecheck (frontend + backend)
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build (backend + frontend)
+        run: npm run build
+        env:
+          CI: "true"
+
+      - name: Test (KB sync + API tests + production smoke)
+        run: npm test
+        env:
+          CI: "true"
+
+      - name: Content audits
+        run: |
+          npm run audit:coverage
+          npm run audit:platform
+          npm run audit:tracker
+          npm run audit:anatomy
+          npm run audit:pyq
+          npm run audit:syllabus

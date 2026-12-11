@@ -159,7 +159,7 @@ export default function RevisionSession() {
         <div>
           <h1 className="text-xl font-bold text-foreground">Spaced revision</h1>
           <p className="text-sm text-muted-foreground">
-            {deck.length} cards from the question bank · scheduling stored in this browser.
+            {deck.length} cards from the question bank · scheduling saved with your progress.
           </p>
         </div>
         <Link

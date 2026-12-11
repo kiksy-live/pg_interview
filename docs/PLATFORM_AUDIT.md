@@ -8,11 +8,11 @@ Nothing below is marked clinically reviewed; no reviewer has signed any content.
 - Subjects: **19**
 - Topics in the study KB: **116**
 - Separate planning inventory used by /library: **494** topics, 17 titles matching the study KB
-- Topics with a verified visualization: **13**
+- Topics with a verified visualization: **114**
 - Topics with a mapped lecture: **50**
 - Topics with an MCQ: **28**
-- Topics with video, MCQ and visual: **6**
-- Topics with none of the three: **58**
+- Topics with video, MCQ and visual: **20**
+- Topics with none of the three: **1**
 - Curated study notes in the KB: **0** (only 3D summaries, structure notes and derived descriptions)
 - PYQs in the bank: **29** across 19 subjects
 - Lectures mapped: **58**
@@ -21,25 +21,25 @@ Nothing below is marked clinically reviewed; no reviewer has signed any content.
 
 | Subject | Phase | KB topics | Inventory topics | Visual | Video | MCQ | Notes (derived) | PYQs |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Anatomy | pre-clinical | 10 | 79 | 8 | 10 | 2 | 8 | 2 |
-| Physiology | pre-clinical | 9 | 48 | 1 | 6 | 3 | 1 | 3 |
-| Biochemistry | pre-clinical | 8 | 28 | 0 | 2 | 2 | 0 | 2 |
-| Pathology | para-clinical | 10 | 38 | 1 | 5 | 3 | 1 | 4 |
-| Pharmacology | para-clinical | 8 | 32 | 0 | 3 | 2 | 0 | 2 |
-| Microbiology | para-clinical | 6 | 23 | 0 | 1 | 1 | 0 | 1 |
-| Forensic Medicine (FMT) | para-clinical | 5 | 14 | 0 | 1 | 1 | 0 | 1 |
-| Community Medicine (PSM) | para-clinical | 6 | 19 | 0 | 1 | 1 | 0 | 1 |
-| General Medicine | clinical | 7 | 33 | 0 | 2 | 2 | 0 | 2 |
-| General Surgery | clinical | 6 | 23 | 0 | 4 | 2 | 0 | 2 |
-| Obstetrics & Gynaecology | clinical | 6 | 23 | 0 | 3 | 1 | 0 | 1 |
-| Pediatrics | clinical | 5 | 17 | 1 | 2 | 1 | 1 | 1 |
-| Orthopaedics | clinical | 5 | 18 | 1 | 1 | 1 | 1 | 1 |
-| Ophthalmology | clinical | 4 | 17 | 1 | 1 | 1 | 1 | 1 |
-| ENT | clinical | 4 | 16 | 0 | 1 | 1 | 0 | 1 |
-| Dermatology | clinical | 4 | 14 | 0 | 1 | 1 | 0 | 1 |
-| Psychiatry | clinical | 5 | 16 | 0 | 2 | 1 | 0 | 1 |
-| Anaesthesia | clinical | 4 | 16 | 0 | 2 | 1 | 0 | 1 |
-| Radiology | clinical | 4 | 20 | 0 | 2 | 1 | 0 | 1 |
+| Anatomy | pre-clinical | 10 | 79 | 10 | 10 | 2 | 10 | 2 |
+| Physiology | pre-clinical | 9 | 48 | 9 | 6 | 3 | 9 | 3 |
+| Biochemistry | pre-clinical | 8 | 28 | 8 | 2 | 2 | 8 | 2 |
+| Pathology | para-clinical | 10 | 38 | 10 | 5 | 3 | 10 | 4 |
+| Pharmacology | para-clinical | 8 | 32 | 8 | 3 | 2 | 8 | 2 |
+| Microbiology | para-clinical | 6 | 23 | 6 | 1 | 1 | 6 | 1 |
+| Forensic Medicine (FMT) | para-clinical | 5 | 14 | 4 | 1 | 1 | 4 | 1 |
+| Community Medicine (PSM) | para-clinical | 6 | 19 | 6 | 1 | 1 | 6 | 1 |
+| General Medicine | clinical | 7 | 33 | 7 | 2 | 2 | 7 | 2 |
+| General Surgery | clinical | 6 | 23 | 5 | 4 | 2 | 5 | 2 |
+| Obstetrics & Gynaecology | clinical | 6 | 23 | 6 | 3 | 1 | 6 | 1 |
+| Pediatrics | clinical | 5 | 17 | 5 | 2 | 1 | 5 | 1 |
+| Orthopaedics | clinical | 5 | 18 | 5 | 1 | 1 | 5 | 1 |
+| Ophthalmology | clinical | 4 | 17 | 4 | 1 | 1 | 4 | 1 |
+| ENT | clinical | 4 | 16 | 4 | 1 | 1 | 4 | 1 |
+| Dermatology | clinical | 4 | 14 | 4 | 1 | 1 | 4 | 1 |
+| Psychiatry | clinical | 5 | 16 | 5 | 2 | 1 | 5 | 1 |
+| Anaesthesia | clinical | 4 | 16 | 4 | 2 | 1 | 4 | 1 |
+| Radiology | clinical | 4 | 20 | 4 | 2 | 1 | 4 | 1 |
 
 ## Feature matrix
 
@@ -52,16 +52,17 @@ Nothing below is marked clinically reviewed; no reviewer has signed any content.
 | Viva / oral practice | present | LLM-backed question deck with fallback cards |
 | Notes and important points | present | Personal notes and pinned points, persisted locally |
 | 3D anatomy explorer | present | Central registry; 13 topics mapped, 103 unavailable |
-| Dashboard | present | No student dashboard route |
-| Accounts / authentication | present | Prisma schema exists but no auth routes or session handling |
-| Progress tracking | present | Viewed topics and quiz scores in localStorage only; no server sync |
+| Dashboard | present | `/dashboard`: progress, weak topics, mock tests and recently studied topics |
+| Accounts / authentication | present | Student register/sign-in, scrypt password hashes, HMAC sessions, guest mode |
+| Progress tracking | present | Per-student viewed topics, quiz scores, mock tests and study history; synced to the API when signed in |
 | Spaced repetition / flashcards | present | `/revision`: question deck, SM-2-style scheduling, local state |
 | Study planner | **missing** | Not implemented |
 | Bookmarks | **missing** | Important points exist; no topic/MCQ bookmark collections |
 | Clinical case library | **missing** | Not implemented |
 | Radiology / DICOM viewer | **missing** | No imaging assets or viewer; radiology topics resolve to unavailable |
 | AI tutor | present | Topic descriptions and viva via Gemini when a key is set; no chat tutor |
-| Automated audits | present | `audit:coverage` (visualization) + this platform audit |
+| Live tutor (handwritten board + voice) | present | `/tutor/lesson`: scripted handwritten board, doubts and browser voice; `/tutor/classic` keeps notes, transcript and quiz |
+| Automated audits | present | `audit:coverage`, `audit:platform`, `audit:tracker`, `audit:anatomy`, `audit:pyq`, `audit:syllabus` |
 
 ## Structural errors found
 

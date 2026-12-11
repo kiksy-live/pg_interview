@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Brain, ClipboardCheck, ClipboardList, Library, Mic } from "lucide-react";
+import { BookOpen, Brain, ClipboardCheck, ClipboardList, Library, Mic, Sparkles } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ const TABS = [
   { key: "pyq", label: "PYQs", href: "/pyq", Icon: ClipboardList },
   { key: "exam", label: "Test", href: "/exam", Icon: ClipboardCheck },
   { key: "viva", label: "Viva", href: "/viva", Icon: Mic },
+  { key: "tutor", label: "Tutor", href: "/tutor", Icon: Sparkles },
   { key: "revision", label: "Revise", href: "/revision", Icon: Brain },
   { key: "library", label: "Library", href: "/library", Icon: Library },
 ] as const;
@@ -19,7 +20,9 @@ export default function MobileNav() {
   const pathname = usePathname();
   const { clearMCQ, clearViva, setMode } = useAppStore();
 
-  const active = pathname.startsWith("/exam")
+  const active = pathname.startsWith("/tutor")
+    ? "tutor"
+    : pathname.startsWith("/exam")
     ? "exam"
     : pathname.startsWith("/revision")
     ? "revision"
@@ -43,7 +46,7 @@ export default function MobileNav() {
             key={key}
             href={href}
             onClick={() => {
-              if (key === "library") return;
+              if (key === "library" || key === "tutor") return;
               clearMCQ();
               clearViva();
               if (key === "study" || key === "pyq" || key === "viva") setMode(key);

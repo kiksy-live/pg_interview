@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { studentRepository } from "../auth/repository";
 import { SUBJECTS } from "../../shared/data/kb/subjects";
 import { VERIFIED_VIDEOS } from "../../shared/data/kb/videos";
 import { PYQ_BANK } from "../../shared/data/kb/pyqs";
@@ -55,6 +56,13 @@ function buildHealth() {
         // bundled knowledge base if the table is empty or unreachable.
         readPath: process.env.DATABASE_URL ? "database" : "bank",
         fallback: "bundled knowledge base",
+      },
+      accounts: {
+        ok: true,
+        // Accounts always have a store: Postgres when configured, otherwise a
+        // JSON file. `durable` is false only after a file write has failed.
+        storage: studentRepository.kind,
+        durable: studentRepository.durable,
       },
     },
   };
