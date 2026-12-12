@@ -3,12 +3,13 @@
 # Netlify auto-detects Next.js and provisions the SSR function, image function
 # and edge middleware. Do not pin the adapter version: Netlify keeps it current.
 #
-# Set these in Site configuration -> Environment variables, before the build:
-#   BACKEND_URL          Origin of the Express API, no trailing slash
-#                        (example: https://pg-interview-api.onrender.com).
+# The API origin is set below, so the build already has a proxy target.
+# Site configuration -> Environment variables can override it (UI values win):
+#   BACKEND_URL          Origin of the Express API, no trailing slash.
 #                        next.config.ts compiles it into the /api/* proxy,
 #                        so a change needs a new build.
 #   NEXT_PUBLIC_APP_URL  Public site origin (example: https://your-site.netlify.app).
+#                        Optional; used for metadata and links only.
 #
 # The React/Three.js app needs more memory than the default build image gives.
 
@@ -21,6 +22,8 @@
   NODE_VERSION = "22.11.0"
   NEXT_TELEMETRY_DISABLED = "1"
   NODE_OPTIONS = "--max-old-space-size=4096"
+  # Express API on Render (see render.yaml). No trailing slash.
+  BACKEND_URL = "https://pg-interview.onrender.com"
 
 # Every request path is handled by the Next.js adapter functions.
 # /api/* stays a rewrite from next.config.ts, so no CORS setup is needed.

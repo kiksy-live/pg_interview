@@ -53,6 +53,36 @@ For real account durability, set `DATABASE_URL`, run `npm run db:push`, and use
 `AUTH_STORE=auto` (the default). `render.yaml` sets `AUTH_SECRET` with
 `generateValue: true`.
 
+### Durable accounts on Render (Postgres from Neon)
+
+`render.yaml` does not create a database. A free Render Postgres expires 30 days
+after creation, so use a Postgres you keep. The free Neon plan has no time limit
+and 1 GB of storage.
+
+The tables are not created automatically. Push the schema once:
+
+1. Sign up at <https://neon.com>, create a project, and copy its connection
+   string (it starts with `postgresql://`).
+2. Render Dashboard → your API service → **Environment** → edit `DATABASE_URL`.
+   Paste the string. Save. The service restarts.
+3. In `backend/`, put the same string in `.env.local`:
+
+   ```dotenv
+   DATABASE_URL=postgresql://...
+   ```
+
+   If the push fails with an SSL error, add `?sslmode=require` to the end.
+4. Run `npm run db:push`. This creates the tables from `prisma/schema.prisma` and
+   needs no migration files.
+5. Check `https://<api>/api/health`: `checks.databaseConfigured` must be `true` and
+   `accounts.storage` must be `postgres`.
+
+Notes:
+- A free Neon database goes to sleep after 5 minutes without use. The first
+  request after that takes a few seconds.
+- Set `DATABASE_URL` only on the API service. Never put it in the front end.
+- Existing accounts in the JSON file are not moved. Students must sign up again.
+
 Environment variables:
 
 ```dotenv

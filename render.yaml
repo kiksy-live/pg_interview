@@ -10,6 +10,15 @@
 # This service runs only the Express API. The front end proxies /api/* here.
 # Do not set BACKEND_URL on this service; that variable belongs to Vercel.
 
+# No database is created here. A free Render Postgres expires 30 days after
+# creation, so this blueprint expects an outside Postgres: the free Neon plan
+# (no time limit) or any other Postgres you control.
+#
+# Paste its connection string into DATABASE_URL on the service (Environment ->
+# edit -> DATABASE_URL). The value is a secret, so it stays in Render and out of
+# this file. After the paste, run `npm run db:push` once in backend/ to create
+# the tables, then redeploy. See docs/STUDENT_ACCOUNTS.md.
+
 services:
   - type: web
     name: pg-interview-api
@@ -43,6 +52,11 @@ services:
       # instead of reading them from this file.
       - key: GOOGLE_GENERATIVE_AI_API_KEY
         sync: false
+      # Postgres for accounts, pasted in the dashboard (Neon free plan or any
+      # Postgres you control). With DATABASE_URL set and AUTH_STORE=auto,
+      # students and their progress survive a restart.
+      # Run `npm run db:push` in backend/ once against this database before the
+      # first login. See docs/STUDENT_ACCOUNTS.md.
       - key: DATABASE_URL
         sync: false
       # Signs student session tokens. Render generates it once and keeps it,
@@ -51,21 +65,36 @@ services:
         generateValue: true
       - key: AUTH_STORE
         value: auto
-      # One-time paid access. Keys are prompted in the dashboard; without them
-      # PAYMENTS_MODE=auto leaves the app free instead of locking anyone out.
+      # One-time paid access. The default is the in-app admin panel: after a
+      # Paytm/UPI transfer the administrator opens /admin, marks the account
+      # paid, and assigns the student's Gemini key. No Google Cloud setup.
+      # Change to "sheet" for the Google Sheet flow, "razorpay" for checkout,
+      # or "auto" to pick whichever is configured (Razorpay > admin > sheet).
       - key: PAYMENTS_MODE
-        value: auto
+        value: admin
       - key: PAYMENTS_REQUIRED
         value: "true"
       - key: PAYMENT_PRICE_INR
         value: "4999"
+      - key: ADMIN_SECRET
+        generateValue: true
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
-      # Manual collection: the admin marks a student Paid in this sheet.
+      # Manual Paytm/UPI details shown on /pricing. Used by admin and sheet
+      # modes. All three are optional.
+      - key: PAYTM_PAYMENT_LINK
+        sync: false
+      - key: PAYTM_UPI_ID
+        sync: false
+      - key: PAYMENT_SUPPORT_CONTACT
+        sync: false
+      # Optional Google Sheet flow (PAYMENTS_MODE=sheet). The admin marks a
+      # student Paid in this sheet. Share it with the service account as Editor
+      # if students save personal Gemini keys through the app.
       - key: GOOGLE_SHEET_ID
         value: 1auQQCIM9nbOWfRrrN-Gv6l9sSLc9rciC53iYxYsIDE8
       - key: GOOGLE_SHEET_TAB
@@ -82,12 +111,6 @@ services:
         sync: false
       - key: SHEET_ADMIN_SECRET
         generateValue: true
-      - key: PAYTM_PAYMENT_LINK
-        sync: false
-      - key: PAYTM_UPI_ID
-        sync: false
-      - key: PAYMENT_SUPPORT_CONTACT
-        sync: false
       # Only needed when a browser calls this API directly (custom domain or a
       # Vercel preview). The production Vercel proxy is same-origin, so it needs
       # no CORS entry. Comma-separated origins; wildcards are rejected.

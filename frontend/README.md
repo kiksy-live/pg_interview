@@ -115,9 +115,10 @@ and publishes `.next`. Netlify detects Next.js and adds the server, image and ed
 functions itself.
 
 1. Import the repository in Netlify. Keep the build settings from `netlify.toml`.
-2. Add `BACKEND_URL` (API origin, no trailing slash) and `NEXT_PUBLIC_APP_URL`
+2. `netlify.toml` sets `BACKEND_URL = "https://pg-interview.onrender.com"`, so the
+   `/api/*` proxy works on the first build. Optionally add `NEXT_PUBLIC_APP_URL`
    (Netlify site origin) for Production and Deploy Previews.
-3. Deploy after the backend is live, then check `/api/health`.
+3. Deploy, then check `/api/health`.
 
 `BACKEND_URL` is read at build time: change it and redeploy to take effect.
 
