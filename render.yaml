@@ -21,7 +21,9 @@
 
 services:
   - type: web
-    name: pg-interview-api
+    # Must match the live Render service name, so a blueprint sync updates that
+    # service instead of creating a second one.
+    name: pg-interview
     runtime: node
     plan: free
     region: singapore

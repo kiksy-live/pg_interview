@@ -1,6 +1,6 @@
 # API reference
 
-Base URL: the Render service origin, e.g. `https://pg-interview-api.onrender.com`.
+Base URL: the Render service origin, e.g. `https://pg-interview.onrender.com`.
 The Vercel front end never calls it from the browser: `next.config.ts` proxies `/api/*`
 server-side, so front-end code calls relative paths (`fetch("/api/viva")`).
 

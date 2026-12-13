@@ -61,8 +61,9 @@ submodule pointer) instead of its files. This project's `.git` lives at the repo
 
 1. Push this repository to GitHub (the Blueprint needs a connected repo).
 2. Render Dashboard → **New → Blueprint** → select the repository.
-3. Render reads `render.yaml` at the repo root and proposes the `pg-interview-api` web
-   service with `rootDir: backend`:
+3. Render reads `render.yaml` at the repo root and proposes the `pg-interview` web
+   service with `rootDir: backend`. The name matches the live Render service, so a
+   sync updates it in place instead of creating a second one:
    - Build: `npm ci --include=dev && npm run build` (`NODE_ENV=production` makes a plain
      `npm ci` skip devDependencies, and esbuild/typescript are devDependencies)
    - Start: `npm start` (`node dist/server.js`)
@@ -93,7 +94,7 @@ submodule pointer) instead of its files. This project's `.git` lives at the repo
    build is reported as unhealthy instead of answering 200.
 
    ```bash
-   curl -s https://pg-interview-api.onrender.com/api/health
+   curl -s https://pg-interview.onrender.com/api/health
    ```
 
 The server binds `0.0.0.0` and reads `PORT`, both of which Render injects/expects.
@@ -114,7 +115,7 @@ setting it here makes the API proxy `/api/*` to itself.
 
    | Variable | Value | Notes |
    | --- | --- | --- |
-   | `BACKEND_URL` | `https://pg-interview-api.onrender.com` | **No trailing slash.** Turns on the `/api/*` proxy. |
+   | `BACKEND_URL` | `https://pg-interview.onrender.com` | **No trailing slash.** Turns on the `/api/*` proxy. |
    | `NEXT_PUBLIC_APP_URL` | `https://your-app.vercel.app` | Canonical origin for metadata. |
    | `GOOGLE_GENERATIVE_AI_API_KEY` | — | Omit. The key belongs on Render only. |
 

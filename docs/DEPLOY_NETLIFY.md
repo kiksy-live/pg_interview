@@ -73,7 +73,9 @@ API to be deployed separately.
 ## Deploy the API (Render)
 
 1. Render → **New → Blueprint** → select the repository. It reads `render.yaml`,
-   builds `backend/` and exposes `/api/health`.
+   builds `backend/` and exposes `/api/health`. The service is named `pg-interview`
+   (`https://pg-interview.onrender.com`). The name matches the live service, so a
+   later sync updates that service instead of creating a second one.
 2. Set `GOOGLE_GENERATIVE_AI_API_KEY` (optional; the app falls back without it).
    For durable accounts, create a Postgres (the free Neon plan has no time limit)
    and paste its connection string into `DATABASE_URL` on the API service. Then
